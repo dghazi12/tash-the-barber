@@ -92,6 +92,8 @@ EDITING.md        // guide for the non-technical editor - keep in sync when site
 - [ ] Off-site (biggest lever for AI + local search): claim/complete Google Business Profile, Bing Places
       (feeds ChatGPT/Copilot), Apple Business Connect; same name/address/phone everywhere incl. Vagaro,
       Instagram, YouTube "About"; ask happy clients for Google reviews.
+- [ ] AT LAUNCH: set SITE_LIVE=true (Vercel > Settings > Environment Variables, Production) and redeploy.
+      Until then every deploy is noindex + robots.txt blocks crawlers + previews use the *.vercel.app URL (lib/env.ts).
 - [ ] After launch: verify in Google Search Console + Bing Webmaster Tools, submit sitemap.xml.
 - [ ] Hosting: the current site + domain are on Wix, and Wix can't host Next.js. Plan: host on Vercel (Pro -
       Hobby is non-commercial) or Netlify, keep the domain at Wix and point its DNS at the new host. Copy all

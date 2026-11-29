@@ -54,18 +54,20 @@ export default async function Home() {
         <section id="watch" className="section" aria-labelledby="watch-title">
           <h2 id="watch-title" className="section__title">{site.watch.heading}</h2>
           {featured && (
-            <a className="video video--featured" href={`https://youtu.be/${featured.id}`}>
+            <a className="video video--featured" href={`https://youtu.be/${featured.id}`} target="_blank" rel="noopener noreferrer">
               <span className="video__thumb">
-                {/* sddefault = 640px wide, sharper than hqdefault and available for every video. */}
+                {/* sddefault = 640px wide, sharper than hqdefault (exists for her HD uploads). */}
                 <Image src={`https://i.ytimg.com/vi/${featured.id}/sddefault.jpg`} alt="" fill
                   sizes="(max-width: 48rem) 100vw, 44rem" />
                 {featured.label && <span className="video__badge">{featured.label}</span>}
               </span>
-              <span className="video__title">{featured.title}</span>
+              <span className="video__title">{featured.title}<span className="sr-only"> (opens in a new tab)</span></span>
             </a>
           )}
           <VideoTabs videos={videos} cutsLabel={site.watch.cutsTab} vlogsLabel={site.watch.vlogsTab} />
-          <a className="btn btn--ghost" href={site.youtubeUrl}>{site.watch.subscribeButton}</a>
+          <a className="btn btn--ghost" href={site.youtubeUrl} target="_blank" rel="noopener noreferrer">
+            {site.watch.subscribeButton}<span className="sr-only"> (opens in a new tab)</span>
+          </a>
         </section>
         )}
 

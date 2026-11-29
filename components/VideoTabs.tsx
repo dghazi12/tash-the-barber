@@ -64,12 +64,12 @@ export default function VideoTabs({ videos, cutsLabel, vlogsLabel }: {
             // Focusable only when empty, so keyboard users still reach the panel.
             tabIndex={list.length ? undefined : 0}>
             {list.map((v) => (
-              <a key={v.id} className="video" href={`https://youtu.be/${v.id}`}>
+              <a key={v.id} className="video" href={`https://youtu.be/${v.id}`} target="_blank" rel="noopener noreferrer">
                 <span className="video__thumb">
                   <Image src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" fill
                     sizes="(max-width: 40rem) 100vw, (max-width: 72rem) 50vw, 24rem" />
                 </span>
-                <span className="video__title">{v.title}</span>
+                <span className="video__title">{v.title}<span className="sr-only"> (opens in a new tab)</span></span>
               </a>
             ))}
           </div>
