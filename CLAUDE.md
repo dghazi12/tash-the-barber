@@ -1,0 +1,102 @@
+# Tash the Barber — website
+
+New site for Tash (Natasha Lim), an independent barber inside Duende Beauty Lounge,
+498 Queens Quay W, Toronto (Harbourfront). Replaces tashthebarber.com.
+
+## Goals
+1. Drive traffic to her YouTube channel (she wants to monetize). Two video types: "The Cuts" and "Vlogs".
+2. Bookings go to Vagaro. Her chair is already busy, so YouTube is the growth goal.
+3. Top local SEO: "Harbourfront barber Toronto", "Queens Quay barber", fades, beard sculpts.
+
+## Stack
+Next.js 16 (App Router, Turbopack), React 19, TypeScript strict, plain CSS in app/globals.css (no Tailwind).
+Keep Next.js patched: run `npm audit` and apply minor/patch updates regularly; plan major upgrades.
+Deploys to Vercel on push to main.
+
+## Project structure
+```
+app/
+  layout.tsx      // fonts, SEO metadata, BarberShop JSON-LD
+  page.tsx        // all sections: nav, hero, watch, about, services, work, visit, faq, footer
+  privacy/page.tsx // privacy notice (text in site.privacy); linked from components/Footer.tsx
+  globals.css     // design tokens + all styles
+  sitemap.ts, robots.ts
+components/
+  SiteNav.tsx     // header nav + mobile disclosure menu (client component)
+  VideoTabs.tsx   // "The Cuts" / "Vlogs" tabs (client component)
+  Gallery.tsx     // horizontal scroll-snap gallery, self-paced
+content/
+  site.ts         // THE ONLY FILE TASH EDITS - grouped by page section, in page order
+lib/
+  content.ts      // reads + validates site.ts; YouTube link -> ID; throws ONE plain-English error listing problems
+  schema.ts       // BarberShop + FAQPage JSON-LD built from site.ts (parses hours strings)
+  youtube.ts      // videos from YouTube RSS (channel = Cuts, VLOGS! playlist = Vlogs), hourly ISR; backup list in site.ts
+public/images/    // photos go here
+EDITING.md        // guide for the non-technical editor - keep in sync when site.ts fields change
+```
+
+## Rules
+- ALL editable content lives in content/site.ts. Tash only edits that file. Never hard-code copy, prices,
+  hours, links or video IDs in components. New content needs a field in site.ts.
+- Keep site.ts simple enough for a non-developer: plain values, comments explaining each field.
+  Components read content via lib/content.ts (not site.ts directly) so validation always runs. When adding
+  a field: add it to site.ts with a comment, validate it in lib/content.ts if it can be wrong, and update EDITING.md.
+- Accessibility is non-negotiable: WCAG 2.2 AA. Semantic HTML, labelled sections, visible focus,
+  44px touch targets, alt text on every image, keyboard-operable tabs and gallery, contrast >= 4.5:1,
+  respect prefers-reduced-motion.
+- Design: dark monochrome. Tokens in :root (--ink, --coal, --ash, --smoke, --bone). Use tokens, not raw colours.
+  Fonts: Fraunces (display), Inter (body). Content width capped at --max (72rem).
+- Interactivity: subtle and purposeful. No busy textures, no scroll-jacking, no auto-rotating carousels.
+- Effects are CSS-only (globals.css): drifting light backdrop, barber-pole stripes (--pole), glints,
+  scroll-driven reveals inside @supports (animation-timeline: view()). Base styles = the finished state;
+  keyframes animate *from* something, so reduced motion / unsupported browsers show finished content.
+- Mobile-first and fully responsive; test at 360px, 768px and 1440px.
+- Privacy: the site sets no cookies and loads nothing third-party in the browser (fonts self-hosted, YouTube
+  thumbnails via next/image), so no cookie banner. Adding analytics, pixels, embeds or a form means updating
+  the /privacy page (site.privacy) and possibly adding consent - don't add them silently.
+- SEO + GEO (AI search): all real content must be in the server-rendered HTML (AI crawlers mostly
+  don't run JS - e.g. inactive tab panels are rendered `hidden`, not omitted). Keep name, address and
+  phone identical to Google Business Profile and other listings. Structured data comes from site.ts
+  via lib/schema.ts; never emit placeholder values (e.g. "$--" prices are skipped).
+
+## Client feedback on the old site (what to avoid)
+- Scroll effect felt off; painted backgrounds too busy; layout too wide and poorly responsive;
+  gallery didn't fit and forced waiting on auto-rotation; too little content.
+- Keep: her logo (unique), her photos, the black-and-white simplicity.
+
+## To verify / TODO
+- [x] Vagaro booking URL confirmed: vagaro.com/tashbarbershop (listed there as "Tash's Barbershop").
+- [ ] Ask Tash: ONE business name across all platforms. Site: "Tash the Barber"; Vagaro: "Tash's Barbershop";
+      Instagram: tash_barbershop; YouTube channel: "Natasha Lim". Consistent name/address/phone helps Google and
+      AI search match her listings (SEO/GEO). Update site.ts name/searchTitle once she picks.
+- [x] Confirm YouTube channel URL/handle: @TashTheBarber (channel name "Natasha Lim"), ID UCn2aTQ6txMpJyat5BV4pp0g.
+- [ ] About text from Tash. (Videos come from YouTube automatically.)
+- [x] Hours copied from Vagaro (Nov 2026); Tuesday is closed (confirmed). Vagaro still shows Tue 10:15-10:30am - Tash to fix there.
+- [ ] Ask Tash: YouTube-first or barbering-first section order? (Current: Watch before Services, per goal 1.)
+- [x] Services + prices copied from Vagaro (vagaro.com/tashbarbershop/services, Nov 2026). Keep names/prices in sync with Vagaro - no auto-sync.
+- [ ] Replace text "TASH" wordmark with her logo file (SVG preferred). Also replace the placeholder
+      barber-pole favicon (app/icon.svg; app/apple-icon.tsx renders it for iPhone).
+- [ ] Idea (once logo arrives): huge, faint outlined logo in the footer that slides in as you reach the
+      bottom - a sign-off moment. Footer only, not behind the whole page (background already has tone
+      sweep + light pools + smoke; more would get busy). Check grey-text contrast after adding.
+- [ ] Photos into public/images with descriptive alt text; add og.jpg (1200x630).
+- [x] Accessible mobile menu (disclosure button under 40rem).
+- [x] Arrow-key support for the video tabs (WAI-ARIA tabs pattern).
+- [x] openingHours + geo in BarberShop JSON-LD (geo is emitted once site.geo lat/lng are filled in).
+- [ ] Fill in site.geo coordinates.
+- [ ] VideoObject structured data per video (needs decision: videos link out to YouTube, not embedded).
+- [x] Swap <img> for next/image; add robots.ts.
+- [ ] Ask Tash: does she want prices shown? (site.services.show toggles it.)
+- [ ] site.faq.questions: real Q&As from Tash (walk-ins, booking, textured hair, parking/TTC, finding her in Duende).
+- [ ] About text should name her ("Natasha Lim") and mention the channel, Harbourfront, specialties.
+- [ ] Off-site (biggest lever for AI + local search): claim/complete Google Business Profile, Bing Places
+      (feeds ChatGPT/Copilot), Apple Business Connect; same name/address/phone everywhere incl. Vagaro,
+      Instagram, YouTube "About"; ask happy clients for Google reviews.
+- [ ] After launch: verify in Google Search Console + Bing Webmaster Tools, submit sitemap.xml.
+- [ ] Hosting: the current site + domain are on Wix, and Wix can't host Next.js. Plan: host on Vercel (Pro -
+      Hobby is non-commercial) or Netlify, keep the domain at Wix and point its DNS at the new host. Copy all
+      existing DNS records first and keep MX records (email). Cancel the Wix site plan only after the new site
+      is live; keep paying the domain. Asked Tash: what she pays Wix for the site plan vs the domain, and
+      whether she has email on the domain.
+- [ ] Share image: app/opengraph-image.tsx draws a card from site.ts hero text. Swap for a photo later
+      (app/opengraph-image.jpg, 1200x630).

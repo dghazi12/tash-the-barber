@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- PLACEHOLDER icon until the logo arrives. Colours match the site: ink and bone. -->
+  <rect width="64" height="64" rx="14" fill="#0b0b0b"/>
+  <defs><clipPath id="pole"><rect x="22" y="7" width="20" height="50" rx="10"/></clipPath></defs>
+  <g clip-path="url(#pole)" fill="#f2ede4"><path d="M22 6 L42 -6 L42 1 L22 13Z"/><path d="M22 19 L42 7 L42 14 L22 26Z"/><path d="M22 32 L42 20 L42 27 L22 39Z"/><path d="M22 45 L42 33 L42 40 L22 52Z"/><path d="M22 58 L42 46 L42 53 L22 65Z"/><path d="M22 71 L42 59 L42 66 L22 78Z"/></g>
+  <rect x="22" y="7" width="20" height="50" rx="10" fill="none" stroke="#f2ede4" stroke-width="3"/>
+</svg>

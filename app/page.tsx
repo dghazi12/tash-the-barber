@@ -1,0 +1,163 @@
+import Image from "next/image";
+import { aboutParagraphs, aboutPhoto, faqs, photos, scrollingWords, show, site } from "@/lib/content";
+import { getVideos } from "@/lib/youtube";
+import VideoTabs from "@/components/VideoTabs";
+import Gallery from "@/components/Gallery";
+import SiteNav from "@/components/SiteNav";
+import Footer from "@/components/Footer";
+import { faqJsonLd, jsonLdHtml, mapsUrl } from "@/lib/schema";
+
+// Re-check YouTube for new uploads about once an hour (keep in sync with lib/youtube.ts).
+export const revalidate = 3600;
+
+export default async function Home() {
+  const { featured, videos } = await getVideos();
+  // Combo boxes are optional (the list in site.ts can be empty).
+  const combos = site.services.combos as readonly { name: string; price: string; desc: string }[];
+  // Hidden sections drop out of the menu too, so nothing links to nothing.
+  const navLinks = [
+    { href: "#watch", label: site.menu.watch, on: show.watch },
+    { href: "#about", label: site.menu.about, on: show.about },
+    { href: "#services", label: site.menu.services, on: show.services },
+    { href: "#work", label: site.menu.work, on: show.work },
+    { href: "#visit", label: site.menu.visit, on: show.visit },
+  ].filter((l) => l.on).map(({ href, label }) => ({ href, label }));
+  const marquee = scrollingWords.join(" • ") + " • ";
+  return (
+    <>
+      {site.notice && <p className="notice" role="status">{site.notice}</p>}
+      <SiteNav links={navLinks} bookingUrl={site.bookingUrl} bookLabel={site.menu.bookButton}
+        logoText={site.logoText} siteName={site.name} />
+
+      <main id="main">
+        <section id="top" className="hero" aria-labelledby="hero-title">
+          <p className="eyebrow">{site.hero.smallLine}</p>
+          <h1 id="hero-title" className="hero__title">
+            <span className="line">{site.hero.headlineLine1}</span>
+            <span className="line line--outline">{site.hero.headlineLine2}</span>
+          </h1>
+          <p className="lede">{site.hero.tagline}</p>
+          <p className="hero__intro">{site.hero.intro}</p>
+          <div className="hero__ctas">
+            <a className="btn btn--solid" href={site.bookingUrl}>{site.hero.bookButton}</a>
+            {show.watch && <a className="btn btn--ghost" href="#watch">{site.hero.watchButton}</a>}
+          </div>
+          {scrollingWords.length > 0 && (
+            <div className="marquee" aria-hidden="true">
+              <span>{marquee}</span>
+              <span>{marquee}</span>
+            </div>
+          )}
+        </section>
+
+        {show.watch && (
+        <section id="watch" className="section" aria-labelledby="watch-title">
+          <h2 id="watch-title" className="section__title">{site.watch.heading}</h2>
+          {featured && (
+            <a className="video video--featured" href={`https://youtu.be/${featured.id}`}>
+              <span className="video__thumb">
+                {/* sddefault = 640px wide, sharper than hqdefault and available for every video. */}
+                <Image src={`https://i.ytimg.com/vi/${featured.id}/sddefault.jpg`} alt="" fill
+                  sizes="(max-width: 48rem) 100vw, 44rem" />
+                {featured.label && <span className="video__badge">{featured.label}</span>}
+              </span>
+              <span className="video__title">{featured.title}</span>
+            </a>
+          )}
+          <VideoTabs videos={videos} cutsLabel={site.watch.cutsTab} vlogsLabel={site.watch.vlogsTab} />
+          <a className="btn btn--ghost" href={site.youtubeUrl}>{site.watch.subscribeButton}</a>
+        </section>
+        )}
+
+        {show.about && (
+          <section id="about" className="section" aria-labelledby="about-title">
+            <div className={`about${aboutPhoto ? "" : " about--no-photo"}`}>
+              <h2 id="about-title" className="section__title about__title">{site.about.heading}</h2>
+              {aboutPhoto && (
+                <div className="about__photo">
+                  {aboutPhoto.exists && (
+                    <Image src={aboutPhoto.src} alt={aboutPhoto.alt} fill sizes="(max-width: 48rem) 100vw, 28rem" />
+                  )}
+                </div>
+              )}
+              <div className="about__text">
+                {aboutParagraphs.map((p, i) => <p key={i}>{p}</p>)}
+                <a className="btn btn--solid" href={site.bookingUrl}>{site.about.bookButton}</a>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {show.services && (
+          <section id="services" className="section" aria-labelledby="svc-title">
+            <h2 id="svc-title" className="section__title">{site.services.heading}</h2>
+            <ul className="menu">
+              {site.services.list.map((s) => (
+                <li key={s.name} className="menu__row">
+                  <span className="menu__name">{s.name}</span>
+                  <span className="menu__dots" aria-hidden="true" />
+                  <span className="menu__price">{s.price}</span>
+                  <p className="menu__desc">{s.desc}</p>
+                </li>
+              ))}
+            </ul>
+            {(site.services.priceNote as string) && <p className="price-note">{site.services.priceNote}</p>}
+            {combos.length > 0 && (
+              <div className="combos">
+                {combos.map((c) => (
+                  <article key={c.name} className="card">
+                    <h3>{c.name}</h3><p>{c.desc}</p><p className="card__price">{c.price}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {show.work && (
+          <section id="work" className="section" aria-labelledby="work-title">
+            <h2 id="work-title" className="section__title">{site.work.heading}</h2>
+            <Gallery images={photos} />
+          </section>
+        )}
+
+        {show.visit && (
+        <section id="visit" className="section" aria-labelledby="visit-title">
+          <h2 id="visit-title" className="section__title">{site.visit.heading}</h2>
+          <div className="visit">
+            <div className="visit__where">
+              <address>
+                {site.address.street}<br />{site.address.note}<br />
+                {site.address.city}, {site.address.region} {site.address.postal}<br />
+                <a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>{site.phone}</a>
+              </address>
+              <div className="hero__ctas">
+                <a className="btn btn--solid" href={site.bookingUrl}>{site.visit.bookButton}</a>
+                <a className="btn btn--ghost" href={mapsUrl}>{site.visit.directionsButton}</a>
+              </div>
+            </div>
+            <dl className="hours">{site.visit.hours.map((h) => (
+              <div key={h.days}><dt>{h.days}</dt><dd>{h.time}</dd></div>))}</dl>
+          </div>
+        </section>
+        )}
+
+        {show.faq && (
+          <section id="faq" className="section" aria-labelledby="faq-title">
+            <h2 id="faq-title" className="section__title">{site.faq.heading}</h2>
+            <div className="faq">
+              {faqs.map((f) => (
+                <div key={f.q} className="faq__item">
+                  <h3>{f.q}</h3><p>{f.a}</p>
+                </div>
+              ))}
+            </div>
+            <script type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: jsonLdHtml(faqJsonLd()) }} />
+          </section>
+        )}
+      </main>
+      <Footer />
+    </>
+  );
+}

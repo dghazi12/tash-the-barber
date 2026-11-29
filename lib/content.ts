@@ -1,0 +1,174 @@
+// Reads content/site.ts, checks it, and turns it into what the page needs.
+// Anything the editor gets wrong is collected and shown as ONE plain-English
+// message (Next's error overlay in the preview; a failed build in production,
+// which leaves the live site untouched).
+import fs from "node:fs";
+import path from "node:path";
+import { site } from "@/content/site";
+
+export { site };
+
+const problems: string[] = [];
+const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+const label = (kind: string, i: number, name?: string) => `${kind} ${i + 1}${name ? ` ("${name}")` : ""}`;
+
+// --- YouTube -----------------------------------------------------------------
+// Accepts youtu.be/ID, youtube.com/watch?v=ID, /shorts/ID, /embed/ID, /live/ID, or a bare ID.
+export function youtubeId(link: string): string | null {
+  const s = link.trim();
+  const m =
+    s.match(/youtu\.be\/([\w-]{6,})/) ??
+    s.match(/[?&]v=([\w-]{6,})/) ??
+    s.match(/youtube\.com\/(?:shorts|embed|live)\/([\w-]{6,})/);
+  if (m) return m[1];
+  return /^[\w-]{6,}$/.test(s) ? s : null;
+}
+
+export type Video = { id: string; title: string; category: "cut" | "vlog" };
+
+function toCategory(v: string): Video["category"] | null {
+  const c = v.toLowerCase().replace(/^the\s+/, "");
+  if (c === "cut" || c === "cuts") return "cut";
+  if (c === "vlog" || c === "vlogs") return "vlog";
+  return null;
+}
+
+// --- Highlighted video (optional pin) ---------------------------------------
+// Empty link = newest upload, chosen in lib/youtube.ts. A pinned link's title is
+// optional; if empty it's taken from YouTube.
+const f = site.watch.featured as { label?: string; link?: string; title?: string };
+export const featuredLabel = text(f.label);
+export let pinnedFeatured: { id: string; title: string } | null = null;
+if (text(f.link)) {
+  const id = youtubeId(text(f.link));
+  if (!id) problems.push(`Highlighted video: couldn't find a YouTube video in the link "${f.link}". Paste the link from YouTube's Share button, or leave it "" to always show the newest upload.`);
+  else pinnedFeatured = { id, title: text(f.title) };
+}
+
+// --- YouTube feed settings ---------------------------------------------------
+const yt = site.watch.youtube as { channelId?: string; vlogsPlaylist?: string; videosPerTab?: unknown; includeShorts?: unknown };
+const channelId = text(yt.channelId);
+if (!/^UC[\w-]{22}$/.test(channelId)) problems.push(`YouTube channelId: "${channelId}" doesn't look right - it should start with UC and be 24 characters. Leave it as it was.`);
+const playlistText = text(yt.vlogsPlaylist);
+const vlogsPlaylistId = playlistText ? (playlistText.match(/[?&]list=([\w-]+)/)?.[1] ?? (/^PL[\w-]+$/.test(playlistText) ? playlistText : null)) : "";
+if (vlogsPlaylistId === null) problems.push(`YouTube vlogsPlaylist: couldn't find a playlist in "${playlistText}". Open the playlist on YouTube and copy the link (it contains "list=").`);
+const perTab = yt.videosPerTab;
+if (typeof perTab !== "number" || !Number.isInteger(perTab) || perTab < 1 || perTab > 15) problems.push(`YouTube videosPerTab: use a number from 1 to 15, without quotes.`);
+if (typeof yt.includeShorts !== "boolean") problems.push(`YouTube includeShorts: must be true or false, without quotes.`);
+export const youtubeSettings = {
+  channelId,
+  vlogsPlaylistId: vlogsPlaylistId || "",
+  videosPerTab: typeof perTab === "number" ? perTab : 6,
+  includeShorts: yt.includeShorts === true,
+};
+
+// --- Backup video list (used only if YouTube can't be reached) --------------
+type RawVideo = { link?: string; title?: string; category?: string };
+export const backupVideos: Video[] = (site.videos as readonly RawVideo[]).flatMap((v, i) => {
+  const name = label("Backup video", i, text(v.title));
+  const id = youtubeId(text(v.link));
+  const category = toCategory(text(v.category));
+  if (!text(v.link)) problems.push(`${name}: the link is empty. Paste the YouTube link.`);
+  else if (!id) problems.push(`${name}: couldn't find a YouTube video in the link "${v.link}". Paste the link from YouTube's Share button.`);
+  if (!text(v.title)) problems.push(`${name}: it needs a title.`);
+  if (!category) problems.push(`${name}: category must be "cut" (The Cuts tab) or "vlog" (Vlogs tab), not "${v.category ?? ""}".`);
+  if (!id || !text(v.title) || !category) return [];
+  return [{ id, title: text(v.title), category }];
+});
+
+// --- Photos ------------------------------------------------------------------
+type RawPhoto = { src?: string; alt?: string };
+export type Photo = { src: string; alt: string; exists: boolean };
+export const photos: Photo[] = (site.work.photos as readonly RawPhoto[]).flatMap((p, i) => {
+  const name = label("Photo", i, text(p.src));
+  const src = text(p.src);
+  if (!src.startsWith("/images/")) {
+    problems.push(`${name}: src should start with "/images/" followed by the file name, e.g. "/images/skin-fade.jpg".`);
+    return [];
+  }
+  if (!text(p.alt)) problems.push(`${name}: describe the photo in alt (e.g. "Skin fade with a hard part") - it's read out to people who can't see it, and Google uses it too.`);
+  // A photo that isn't uploaded yet shows as an empty frame instead of a broken image.
+  const exists = fs.existsSync(path.join(process.cwd(), "public", src));
+  if (!exists) console.warn(`[content] ${name}: no file at public${src} yet - showing an empty frame.`);
+  return [{ src, alt: text(p.alt), exists }];
+});
+
+// --- About -----------------------------------------------------------------
+export const aboutParagraphs: string[] = (site.about.paragraphs as readonly unknown[]).map(text).filter(Boolean);
+if (!aboutParagraphs.length) problems.push(`About section: write at least one paragraph (or hide the section with show: false).`);
+const rawAboutPhoto = site.about.photo as { src?: string; alt?: string };
+export let aboutPhoto: Photo | null = null;
+if (text(rawAboutPhoto.src)) {
+  const src = text(rawAboutPhoto.src);
+  if (!src.startsWith("/images/")) problems.push(`About photo: src should start with "/images/" followed by the file name, e.g. "/images/tash.jpg" (or "" for no photo).`);
+  else {
+    if (!text(rawAboutPhoto.alt)) problems.push(`About photo: describe the photo in alt (e.g. "Tash at her barber chair").`);
+    const exists = fs.existsSync(path.join(process.cwd(), "public", src));
+    if (!exists) console.warn(`[content] About photo: no file at public${src} yet - showing an empty frame.`);
+    aboutPhoto = { src, alt: text(rawAboutPhoto.alt), exists };
+  }
+}
+
+// --- Privacy page ------------------------------------------------------------
+type RawPrivacy = { title?: string; text?: string; link?: { text?: string; url?: string } };
+export type PrivacySection = { title: string; text: string; link: { text: string; url: string } | null };
+export const privacySections: PrivacySection[] = (site.privacy.sections as readonly RawPrivacy[]).flatMap((x, i) => {
+  const name = label("Privacy page part", i, text(x.title));
+  if (!text(x.text)) { problems.push(`${name}: it needs some text.`); return []; }
+  let link: PrivacySection["link"] = null;
+  if (x.link) {
+    if (!text(x.link.text) || !/^https?:\/\//.test(text(x.link.url))) problems.push(`${name}: the link needs both text and a url starting with https://`);
+    else link = { text: text(x.link.text), url: text(x.link.url) };
+  }
+  return [{ title: text(x.title), text: text(x.text), link }];
+});
+
+// --- Services, hours, FAQ ----------------------------------------------------
+type RawItem = { name?: string; price?: string; desc?: string };
+(site.services.list as readonly RawItem[]).forEach((s, i) => {
+  if (!text(s.name)) problems.push(`${label("Service", i)}: it needs a name.`);
+});
+(site.services.combos as readonly RawItem[]).forEach((s, i) => {
+  if (!text(s.name)) problems.push(`${label("Combo box", i)}: it needs a name.`);
+});
+(site.visit.hours as readonly { days?: string; time?: string }[]).forEach((h, i) => {
+  if (!text(h.days) || !text(h.time)) problems.push(`${label("Opening hours line", i)}: it needs both days and time (use "Closed" for closed days).`);
+});
+
+export type Faq = { q: string; a: string };
+export const faqs: Faq[] = (site.faq.questions as readonly { q?: string; a?: string }[]).flatMap((x, i) => {
+  if (!text(x.q) || !text(x.a)) {
+    problems.push(`${label("Question", i, text(x.q))}: it needs both the question (q) and the answer (a).`);
+    return [];
+  }
+  return [{ q: text(x.q), a: text(x.a) }];
+});
+
+// --- Links -------------------------------------------------------------------
+for (const [key, name] of [["bookingUrl", "Booking link"], ["youtubeUrl", "YouTube link"],
+  ["instagramUrl", "Instagram link"], ["siteUrl", "Website address"]] as const) {
+  if (!/^https?:\/\//.test(text(site[key]))) problems.push(`${name} (${key}): it should start with https://`);
+}
+
+// --- Show/hide switches ----------------------------------------------------
+// "false" in quotes would count as yes, so insist on plain true / false.
+for (const [key, name] of [["watch", "Watch"], ["about", "About"], ["services", "Services"], ["work", "The work"],
+  ["visit", "Visit"], ["faq", "FAQ"]] as const) {
+  const v = (site[key] as { show?: unknown }).show;
+  if (typeof v !== "boolean") problems.push(`${name} section: show must be true or false, without quotes (it's ${JSON.stringify(v)}).`);
+}
+const on = (key: "watch" | "about" | "services" | "work" | "visit" | "faq") => (site[key] as { show?: unknown }).show === true;
+export const show = {
+  watch: on("watch"), about: on("about"), services: on("services"), work: on("work"), visit: on("visit"),
+  faq: on("faq") && faqs.length > 0,
+};
+
+// --- Report ------------------------------------------------------------------
+if (problems.length) {
+  throw new Error(
+    `Please fix ${problems.length === 1 ? "this" : `these ${problems.length} things`} in content/site.ts:\n\n` +
+      problems.map((p) => `  • ${p}`).join("\n") + "\n",
+  );
+}
+
+export const scrollingWords: string[] = (site.hero.scrollingWords as readonly string[]).map(text).filter(Boolean);
