@@ -66,15 +66,15 @@ featured: {
 ### Backup videos
 The `videos:` list under WATCH is only used if the site ever can't reach YouTube. Keep a couple of good videos there. You don't need to update it when you upload.
 
-### Update the "Meet Tash" section
+### Update the "Meet Natasha" section
 In the **ABOUT** part. Each paragraph goes in its own quotes, with a comma after:
 
 ```
 paragraphs: [
-  "I'm Natasha Lim, but everyone calls me Tash. I've been cutting hair for ten years...",
+  "I'm Natasha Lim, and I've been cutting hair for ten years...",
   "These days you'll find me at Duende Beauty Lounge on Queens Quay...",
 ],
-photo: { src: "/images/tash.jpg", alt: "Tash at her barber chair" },
+photo: { src: "/images/natasha.jpg", alt: "Natasha at her barber chair" },
 ```
 
 - For the photo, put it in **`public/images`** and write `"/images/"` plus the file name. **alt** is a short description of it.
@@ -118,6 +118,10 @@ questions: [
 ```
 
 The FAQ section appears as soon as there's at least one question.
+
+There's a template already: seven common questions with `PLACEHOLDER` answers. Replace each one with your own words, delete any question you don't want, or add your own.
+
+**Placeholders can't go live by accident:** when the site is switched live, any text that still says "placeholder" (an FAQ answer, the About story, a photo description) stops the update, with a message listing what to replace.
 
 ### Hide a section for a while
 Watch, About, Services, The work, Visit and FAQ each start with a `show` line. Change `true` to `false` to hide that section. Its link in the menu disappears too:

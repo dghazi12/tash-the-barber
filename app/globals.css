@@ -2,12 +2,21 @@
    Tokens
    ========================================================================== */
 :root {
-  --ink: #0b0b0b; --coal: #161616; --ash: #2a2a2a; --smoke: #cacaca; /* lightened from #a3a3a3 so grey text stays 4.5:1 over the brightest moving light */ --bone: #f2ede4;
-  --glint: #ffffff; /* highlight for sheens/glints only - never body text */
-  --umber: #221d17; /* warm charcoal, only for the moving background tone */
+  /* Natasha's palette (Dec 2026). Roles, not colours, so the names survive a re-theme. */
+  --bg: #e2e2df;        /* warm stone, sampled from her mockup (her palette's #EDF2F4 is cooler/whiter) */
+  --fg: #2b2d42;        /* Space Indigo - headlines, body text, logo, Book button, primary borders */
+  --on-fg: #f1f0ed;     /* text on indigo fills */
+  --muted: #3a3d54;     /* secondary text: near the headline colour, as in her mockup */
+  --surface: #ebeae7;   /* raised surfaces: cards, empty photo frames, row hover */
+  --line: #c9c6c0;      /* hairlines and row dividers (warm grey) */
+  --stone: #d9d8d3;     /* slightly deeper stone the background tone drifts through */
+  --glint: #ffffff;     /* highlights: glints, sheens, light pools - never text */
+  --frame: #2b2d42;     /* header + footer background (indigo frame around the marble) */
+  --on-frame: #f1f0ed;  /* main text on the frame: 11.8:1 */
+  --on-frame-muted: #c9c8d6; /* secondary text on the frame: 8.1:1 */
   --max: 72rem; --ease: cubic-bezier(.2, .7, .2, 1); --ease-out: cubic-bezier(.16, 1, .3, 1);
   /* Barber-pole stripe tile (16px square, seamless when moved 16px sideways). */
-  --pole: linear-gradient(-45deg, var(--bone) 25%, transparent 25% 50%, var(--bone) 50% 75%, transparent 75%) 0 0 / 16px 16px;
+  --pole: linear-gradient(-45deg, var(--fg) 25%, transparent 25% 50%, var(--fg) 50% 75%, transparent 75%) 0 0 / 16px 16px;
 }
 /* Total gap between sections (each section gets half above, half below). */
 :root { --section-gap: 4rem; }                                        /* phones: 64px */
@@ -21,9 +30,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* Menu links stop below the sticky nav (~89px tall) instead of under it. */
 html { scroll-behavior: smooth; scroll-padding-top: 5.75rem; }
-body { margin: 0; background: var(--ink); color: var(--bone);
+body { margin: 0; background: var(--bg); color: var(--fg);
   font: 400 1.0625rem/1.6 var(--font-body), system-ui, sans-serif; }
-::selection { background: var(--bone); color: var(--ink); }
+::selection { background: var(--fg); color: var(--on-fg); }
 /* Film grain over everything. */
 body::before { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -31,45 +40,50 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 50; pointer-even
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip { position: absolute; left: -999px; }
-.skip:focus { left: 1rem; top: 1rem; background: var(--bone); color: var(--ink); padding: .75rem 1rem; z-index: 99; }
-:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px; }
-.notice { margin: 0; padding: .6rem; text-align: center; background: var(--bone); color: var(--ink); }
+.skip:focus { left: 1rem; top: 1rem; background: var(--fg); color: var(--on-fg); padding: .75rem 1rem; z-index: 99; }
+:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.notice { margin: 0; padding: .6rem; text-align: center; background: var(--fg); color: var(--on-fg); }
 
 /* ==========================================================================
-   Backdrop - soft pools of light drifting behind the page, like studio light
-   moving through a dark room. Gradients only (no blur filter) so it stays cheap.
+   Backdrop - marble stone with soft light and haze drifting over it.
+   Gradients and SVG noise only (no blur filter) so it stays cheap.
    ========================================================================== */
 .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-/* The base tone itself: one oversized gradient (black / warm charcoal / coal bands)
-   that slowly slides and turns, so the whole background shifts colour. Moved with
+/* The base tone itself: one oversized gradient (stone / deeper stone / lighter bands)
+   that slowly slides and turns, so the whole background shifts tone. Moved with
    transform only, so it doesn't repaint the screen every frame. */
 .backdrop::before { content: ""; position: absolute; inset: -50%; will-change: transform;
-  background: linear-gradient(115deg, var(--ink) 15%, var(--umber) 32%, var(--ink) 48%, var(--coal) 62%, var(--umber) 76%, var(--ink) 90%);
+  background: linear-gradient(115deg, var(--bg) 15%, var(--stone) 32%, var(--bg) 48%, var(--surface) 62%, var(--stone) 76%, var(--bg) 90%);
   animation: tone-sweep 22s ease-in-out infinite alternate; }
 @keyframes tone-sweep {
   from { transform: translate(-18%, -8%) rotate(-6deg); }
   to   { transform: translate(18%, 8%) rotate(14deg); } }
 .backdrop span { position: absolute; width: 75vmax; aspect-ratio: 1; border-radius: 50%; will-change: transform;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--bone) 12%, transparent), transparent); } /* max ~12% with smoke on, or grey text drops below 4.5:1 */
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--glint) 30%, transparent), transparent); } /* soft sheen: only brightens the page */
 /* Different durations so the pools never move in sync. */
 .backdrop span:nth-child(1) { top: -30vmax; left: -20vmax; animation: drift-a 18s ease-in-out infinite alternate; }
 .backdrop span:nth-child(2) { bottom: -35vmax; right: -25vmax; width: 85vmax; animation: drift-b 20s ease-in-out infinite alternate; }
 .backdrop span:nth-child(3) { top: 30%; left: 35%; width: 45vmax; opacity: .7; animation: drift-c 15s ease-in-out infinite alternate; }
+/* Marble: thin warm-taupe veins = contour lines of smooth fractal noise (a lookup table with two
+   narrow peaks draws a line wherever the noise crosses those values), tilted diagonally like
+   stone. Static - drawn once; the moving layers above pass over it. */
+.marble { position: absolute; inset: -40%; transform: rotate(-28deg); opacity: var(--marble-opacity, .42);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1100' height='1100'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0016 .0042' numOctaves='6' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .46 0 0 0 0 .40 0 0 0 0 .33 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E") 0 0 / 1100px 1100px repeat; }
 /* Smoke: wide wisps of fractal noise (drawn once by the browser from an SVG
-   turbulence filter, tinted bone), in two layers drifting sideways at different
+   turbulence filter, tinted warm grey), in two layers drifting sideways at different
    speeds. Each layer slides exactly one tile width per loop, so it never jumps.
    Faded out at the top and bottom so it hangs through the middle of the screen. */
 .smoke { --tile: 1200px; position: absolute; top: 0; left: 0; height: 100%; width: calc(100% + var(--tile));
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0018 .007' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .89 2.4 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E") 0 0 / var(--tile) 800px repeat; opacity: var(--smoke-opacity, .09); will-change: transform;
-  mask-image: linear-gradient(transparent 5%, var(--ink) 35%, var(--ink) 70%, transparent 95%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0018 .007' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .40 0 0 0 0 .37 0 0 0 0 .33 2.4 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E") 0 0 / var(--tile) 800px repeat; opacity: var(--smoke-opacity, .09); will-change: transform;
+  mask-image: linear-gradient(transparent 5%, var(--bg) 35%, var(--bg) 70%, transparent 95%);
   animation: smoke-roll 75s linear infinite; }
-.smoke--b { --tile: 1600px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='900'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0012 .005' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .89 2.4 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E") 0 0 / var(--tile) 900px repeat; opacity: calc(var(--smoke-opacity, .09) * .7);
-  mask-image: linear-gradient(transparent 20%, var(--ink) 55%, var(--ink) 80%, transparent);
+.smoke--b { --tile: 1600px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='900'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0012 .005' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .40 0 0 0 0 .37 0 0 0 0 .33 2.4 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E") 0 0 / var(--tile) 900px repeat; opacity: calc(var(--smoke-opacity, .09) * .7);
+  mask-image: linear-gradient(transparent 20%, var(--bg) 55%, var(--bg) 80%, transparent);
   animation-duration: 130s; animation-direction: reverse; }
 @keyframes smoke-roll { to { transform: translateX(calc(-1 * var(--tile))); } }
-/* Vignette keeps the edges deep black so text always sits on dark. */
+/* Soft vignette: edges fade toward the page colour. */
 .backdrop::after { content: ""; position: absolute; inset: 0;
-  background: radial-gradient(ellipse at center, transparent 45%, color-mix(in srgb, var(--ink) 70%, transparent) 100%); }
+  background: radial-gradient(ellipse at center, transparent 45%, color-mix(in srgb, var(--bg) 70%, transparent) 100%); }
 @keyframes drift-a { to { transform: translate(35vw, 25vh) scale(1.15); } }
 @keyframes drift-b { to { transform: translate(-30vw, -30vh) scale(.9); } }
 @keyframes drift-c { from { transform: translate(-20vw, -10vh) scale(.8); } to { transform: translate(15vw, 20vh) scale(1.2); } }
@@ -78,23 +92,27 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 50; pointer-even
    Nav
    ========================================================================== */
 .nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 2rem;
-  padding: 1rem clamp(1rem, 4vw, 3rem); background: color-mix(in srgb, var(--ink) 70%, transparent);
-  backdrop-filter: blur(14px) saturate(1.2); border-bottom: 1px solid var(--ash); }
+  padding: 1rem clamp(1rem, 4vw, 3rem); background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2); border-bottom: 1px solid var(--line); }
 .nav nav { display: flex; gap: 1.5rem; margin-inline-start: auto; }
-.nav nav a { color: var(--smoke); text-decoration: none; position: relative;
+.nav nav a { color: var(--muted); text-decoration: none; position: relative;
   display: inline-flex; align-items: center; min-height: 44px; transition: color .3s; }
 .nav nav a::after { content: ""; position: absolute; left: 0; bottom: .45rem; height: 1px; width: 100%;
-  background: var(--bone); transform: scaleX(0); transform-origin: right; transition: transform .45s var(--ease-out); }
-.nav nav a:hover { color: var(--bone); }
+  background: var(--fg); transform: scaleX(0); transform-origin: right; transition: transform .45s var(--ease-out); }
+.nav nav a:hover { color: var(--fg); }
 .nav nav a:hover::after { transform: scaleX(1); transform-origin: left; }
 .logo { display: inline-flex; align-items: center; min-height: 44px; font: 700 1.5rem var(--font-display);
-  letter-spacing: .2em; color: var(--bone); text-decoration: none; transition: letter-spacing .5s var(--ease-out); }
+  letter-spacing: .2em; color: var(--fg); text-decoration: none; transition: letter-spacing .5s var(--ease-out); }
 .logo:hover { letter-spacing: .32em; }
+/* T monogram beside the name. Width follows the image's own shape. */
+.logo { gap: .7rem; }
+.logo__mark { height: 2.6rem; width: auto; flex-shrink: 0; }
 
+.nav > .btn { flex-shrink: 0; }   /* never squeeze Book */
 .nav__toggle { display: none; align-items: center; gap: .6rem; min-height: 44px; padding: 0 1rem;
-  background: none; border: 1px solid var(--smoke); border-radius: 999px; color: var(--bone); font: inherit; cursor: pointer;
+  background: none; border: 1.5px solid var(--fg); border-radius: 999px; color: var(--fg); font: inherit; cursor: pointer;
   transition: border-color .3s; }
-.nav__toggle:hover { border-color: var(--bone); }
+.nav__toggle:hover { border-color: var(--fg); }
 .nav__burger, .nav__burger::before, .nav__burger::after { display: block; width: 16px; height: 1.5px;
   background: currentColor; transition: transform .3s var(--ease); }
 .nav__burger { position: relative; }
@@ -103,43 +121,54 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 50; pointer-even
 .nav[data-open] .nav__burger { background: transparent; }
 .nav[data-open] .nav__burger::before { transform: translateY(5px) rotate(45deg); }
 .nav[data-open] .nav__burger::after { transform: translateY(-5px) rotate(-45deg); }
-@media (max-width: 40rem) {
+/* Menu button + dropdown below 896px: the full row (logo + monogram, 6 links, Book) needs
+   about 855px, so tablets get the menu too. */
+@media (max-width: 56rem) {
   .nav { gap: .75rem; }
+  /* "NATASHA" is wide: tighten the wordmark and never squeeze the Book button. */
+  .logo, .logo:hover { font-size: 1.25rem; letter-spacing: .12em; white-space: nowrap; gap: .45rem; }
+  .logo__mark { height: 2.2rem; }
   .nav__toggle { display: inline-flex; margin-inline-start: auto; }
   .nav nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0;
-    margin: 0; padding: .5rem clamp(1rem, 4vw, 3rem) 1rem; background: var(--ink); border-bottom: 1px solid var(--ash); }
+    margin: 0; padding: .5rem clamp(1rem, 4vw, 3rem) 1rem; background: var(--bg); border-bottom: 1px solid var(--line); }
   .nav[data-open] nav { display: flex; }
   .nav[data-open] nav a { animation: menu-in .45s var(--ease-out) both; }
   .nav[data-open] nav a:nth-child(2) { animation-delay: .04s; }
   .nav[data-open] nav a:nth-child(3) { animation-delay: .08s; }
   .nav[data-open] nav a:nth-child(4) { animation-delay: .12s; }
-  .nav nav a { padding-block: .9rem; font: 500 1.5rem var(--font-display); color: var(--bone);
-    border-bottom: 1px solid var(--ash); }
+  .nav nav a { padding-block: .9rem; font: 500 1.5rem var(--font-display); color: var(--fg);
+    border-bottom: 1px solid var(--line); }
   .nav nav a:last-child { border-bottom: 0; }
   .nav nav a::after { display: none; }
+}
+@media (max-width: 26rem) {
+  .nav__toggle { width: 44px; padding: 0; justify-content: center; }
+  .nav__toggle-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-.75rem); } }
 
 /* ==========================================================================
    Buttons
    ========================================================================== */
+/* Transparent border: invisible normally, but drawn in high-contrast mode so filled buttons keep their shape. */
 .btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center;
+  border: 1.5px solid transparent;
   padding: .9rem 1.5rem; min-height: 44px; border-radius: 999px; text-decoration: none; font-weight: 600;
   width: fit-content; transition: transform .35s var(--ease-out), box-shadow .35s, color .35s, border-color .35s; }
 .btn:active { transform: scale(.97); }
 /* Solid: lifts, and a sheen runs across it. */
-.btn--solid { background: var(--bone); color: var(--ink); }
+.btn--solid { background: var(--fg); color: var(--on-fg); }
 .btn--solid::after { content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-110%);
   background: linear-gradient(110deg, transparent 25%, var(--glint) 50%, transparent 75%);
   transition: transform .8s var(--ease-out); }
-.btn--solid:hover { transform: translateY(-2px); box-shadow: 0 12px 34px -12px var(--bone); }
+.btn--solid:hover { transform: translateY(-2px); box-shadow: 0 12px 34px -12px var(--fg); }
 .btn--solid:hover::after { transform: translateX(110%); }
-/* Ghost: fills with bone from the left, text flips to ink. */
-/* Border uses --smoke so the outline stays visible (3:1+) over the brightest moving background. */
-.btn--ghost { border: 1px solid var(--smoke); color: var(--bone);
-  background: linear-gradient(var(--bone), var(--bone)) left / 0% 100% no-repeat;
+/* Ghost: indigo outline; fills with indigo from the left on hover, text flips to light. */
+.btn--ghost { border: 1.5px solid var(--fg); color: var(--fg);
+  background: linear-gradient(var(--fg), var(--fg)) left / 0% 100% no-repeat;
   transition: background-size .5s var(--ease-out), color .35s, border-color .35s, transform .35s var(--ease-out); }
-.btn--ghost:hover { background-size: 100% 100%; color: var(--ink); border-color: var(--bone); }
+/* Button with a leading icon (e.g. Instagram). */
+.btn--ghost:hover { background-size: 100% 100%; color: var(--on-fg); border-color: var(--fg); }
 
 /* ==========================================================================
    Hero
@@ -150,28 +179,40 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 50; pointer-even
    sits at the bottom and the gap to the next section follows --section-gap. */
 .hero > .eyebrow { margin-top: auto; }
 .eyebrow { display: flex; align-items: center; gap: .9rem; text-transform: uppercase; letter-spacing: .3em;
-  font-size: .8rem; color: var(--smoke); margin: 0; animation: rise-sm .9s .1s var(--ease-out) both; }
+  font-size: .8rem; color: var(--muted); margin: 0; animation: rise-sm .9s .1s var(--ease-out) both; }
 /* Little barber pole before the eyebrow. */
-.eyebrow::before { content: ""; width: 2.25rem; height: .6rem; border-radius: 999px; border: 1px solid var(--bone);
+/* Instagram handle in the eyebrow line ("HARBOURFRONT · TORONTO · @HANDLE"). On phones it gets
+   its own line, lined up under the text, and the dot separator is hidden. */
+.eyebrow { flex-wrap: wrap; row-gap: .25rem; }
+.eyebrow__sep { margin-inline: -.35rem; }
+.eyebrow__ig { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: var(--fg);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .35em; transition: text-underline-offset .3s; }
+.eyebrow__ig:hover { text-underline-offset: .5em; }
+.eyebrow__ig svg { flex-shrink: 0; }
+@media (max-width: 40rem) {
+  .eyebrow__sep { display: none; }
+  .eyebrow__ig { flex-basis: 100%; padding-left: 3.15rem; margin-top: -.6rem; }
+}
+.eyebrow::before { content: ""; flex-shrink: 0; width: 2.25rem; height: .6rem; border-radius: 999px; border: 1px solid var(--fg);
   background: var(--pole); animation: pole 1.2s linear infinite; }
 .hero__title { position: relative; font: 600 clamp(3.5rem, 12vw, 9.5rem)/.9 var(--font-display); margin: 0; }
 .line { display: block; width: fit-content; animation: rise 1.1s var(--ease-out) both; }
 /* "Sharp": a light glint slides across it now and then, like light on a blade. */
-.line:not(.line--outline) { color: var(--bone);
-  background: linear-gradient(105deg, var(--bone) 42%, var(--glint) 50%, var(--bone) 58%) 100% 0 / 300% 100% no-repeat;
+.line:not(.line--outline) { color: var(--fg);
+  background: linear-gradient(105deg, var(--fg) 42%, var(--glint) 50%, var(--fg) 58%) 100% 0 / 300% 100% no-repeat;
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   animation: rise 1.1s var(--ease-out) both, glint 7s 1.6s var(--ease) infinite; }
 /* "by design.": outline, with a band of light sweeping through the letters. */
-.line--outline { color: transparent; -webkit-text-stroke: 1.5px var(--bone);
-  background: linear-gradient(100deg, transparent 40%, color-mix(in srgb, var(--bone) 85%, transparent) 50%, transparent 60%) 100% 0 / 300% 100% no-repeat;
+.line--outline { color: transparent; -webkit-text-stroke: 2px var(--fg);
+  background: linear-gradient(100deg, transparent 40%, color-mix(in srgb, var(--fg) 85%, transparent) 50%, transparent 60%) 100% 0 / 300% 100% no-repeat;
   -webkit-background-clip: text; background-clip: text;
   animation: rise 1.1s .15s var(--ease-out) both, glint 7s 2.4s var(--ease) infinite; }
 /* Razor line that cuts across the title once on load. */
 .hero__title::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px;
-  background: linear-gradient(90deg, transparent, var(--glint), transparent);
+  background: linear-gradient(90deg, transparent, var(--fg), transparent);
   transform: scaleX(0); transform-origin: left; opacity: 0; animation: razor 1.3s .9s var(--ease-out); }
-.lede { font-size: 1.25rem; color: var(--smoke); max-width: 36ch; margin: 0; animation: rise-sm .9s .35s var(--ease-out) both; }
-.hero__intro { margin: -.75rem 0 0; color: var(--smoke); max-width: 40ch; animation: rise-sm .9s .45s var(--ease-out) both; }
+.lede { font-size: 1.25rem; color: var(--muted); max-width: 36ch; margin: 0; animation: rise-sm .9s .35s var(--ease-out) both; }
+.hero__intro { margin: -.75rem 0 0; color: var(--muted); max-width: 40ch; animation: rise-sm .9s .45s var(--ease-out) both; }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: 1rem; }
 .hero .hero__ctas { animation: rise-sm .9s .55s var(--ease-out) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(40%); } }
@@ -184,8 +225,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 50; pointer-even
 /* Marquee: big outlined words between barber-pole rails. */
 .marquee { position: relative; display: flex; white-space: nowrap; margin-top: auto; padding-block: 1.25rem;
   font: 600 clamp(1.5rem, 4vw, 2.75rem)/1 var(--font-display); text-transform: uppercase; color: transparent;
-  -webkit-text-stroke: 1px var(--smoke); overflow: hidden; animation: rise-sm .9s .7s var(--ease-out) both;
-  mask-image: linear-gradient(90deg, transparent, var(--ink) 10%, var(--ink) 90%, transparent); }
+  -webkit-text-stroke: 1px var(--fg); overflow: hidden; animation: rise-sm .9s .7s var(--ease-out) both;
+  mask-image: linear-gradient(90deg, transparent, var(--bg) 10%, var(--bg) 90%, transparent); }
 .marquee::before, .marquee::after { content: ""; position: absolute; left: 0; right: 0; height: 4px;
   background: var(--pole); opacity: .35; animation: pole 1.6s linear infinite; }
 .marquee::before { top: 0; } .marquee::after { bottom: 0; animation-direction: reverse; }
@@ -200,36 +241,38 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 50; pointer-even
 
 /* Video tabs: one pill slides behind the selected tab. */
 .tabs { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: .25rem;
-  border: 1px solid var(--ash); border-radius: 999px; margin-bottom: 2rem; }
+  border: 1px solid var(--line); border-radius: 999px; margin-bottom: 2rem; }
 .tabs::before { content: ""; position: absolute; top: .25rem; bottom: .25rem; left: .25rem;
-  width: calc((100% - .5rem) / var(--n, 2)); border-radius: 999px; background: var(--bone);
+  width: calc((100% - .5rem) / var(--n, 2)); border-radius: 999px; background: var(--fg);
   transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .5s var(--ease-out); }
-.tab { position: relative; z-index: 1; background: none; border: 0; color: var(--smoke); padding: .7rem 1.4rem;
+.tab { position: relative; z-index: 1; background: none; border: 0; color: var(--muted); padding: .7rem 1.4rem;
   border-radius: 999px; font: inherit; cursor: pointer; transition: color .4s; }
-.tab:hover { color: var(--bone); }
-.tab[aria-selected="true"] { color: var(--ink); }
-.videos { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); margin-bottom: 2rem; }
+.tab:hover { color: var(--fg); }
+.tab[aria-selected="true"] { color: var(--on-fg); }
+/* position: relative keeps the hidden "opens in a new tab" text (.sr-only, absolutely positioned)
+   inside the swipe row; without it, off-screen cards' text stretches the page sideways. */
+.videos { position: relative; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); margin-bottom: 2rem; }
 /* Phones & tablets: a swipe row like the gallery (next video peeks in at the edge,
    snaps into place, never moves on its own). Desktop keeps the grid. */
 @media (max-width: 63.99rem) {
   .videos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(80%, 20rem); gap: 1rem;
     overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
-    padding-bottom: 1rem; scrollbar-color: var(--ash) transparent; }
+    padding-bottom: 1rem; scrollbar-color: var(--line) transparent; }
   .videos .video { scroll-snap-align: start; }
 }
 .videos[hidden] { display: none; }
 .videos:not([hidden]) { animation: rise-sm .5s var(--ease-out); }
-.video { color: var(--bone); text-decoration: none; display: grid; gap: .75rem; }
+.video { color: var(--fg); text-decoration: none; display: grid; gap: .75rem; }
 .video__thumb { position: relative; display: block; aspect-ratio: 16/9; border-radius: .75rem;
-  overflow: hidden; background: var(--coal); }
+  overflow: hidden; background: var(--surface); }
 .video img { object-fit: cover; filter: grayscale(1) contrast(1.1); transition: filter .6s, transform .8s var(--ease-out); }
 /* Play button that pops in on hover. */
 .video__thumb::after { content: ""; position: absolute; inset: 0; margin: auto; width: 4rem; height: 4rem; border-radius: 50%;
-  background: color-mix(in srgb, var(--ink) 55%, transparent); backdrop-filter: blur(6px);
-  border: 1px solid color-mix(in srgb, var(--bone) 60%, transparent);
+  background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(6px);
+  border: 1px solid color-mix(in srgb, var(--fg) 60%, transparent);
   opacity: 0; transform: scale(.6); transition: opacity .35s, transform .5s var(--ease-out); }
 .video__thumb::before { content: ""; position: absolute; z-index: 1; inset: 0; margin: auto; width: 1.1rem; height: 1.3rem;
-  translate: .15rem 0; background: var(--bone); clip-path: polygon(0 0, 100% 50%, 0 100%);
+  translate: .15rem 0; background: var(--fg); clip-path: polygon(0 0, 100% 50%, 0 100%);
   opacity: 0; transform: scale(.6); transition: opacity .35s, transform .5s var(--ease-out); }
 .video:hover img, .video:focus-visible img { filter: none; transform: scale(1.06); }
 .video:hover .video__thumb::after, .video:hover .video__thumb::before,
@@ -241,45 +284,45 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 50; pointer-even
 .video--featured .video__title { font: 600 clamp(1.5rem, 3vw, 2.25rem)/1.15 var(--font-display); }
 .video--featured .video__thumb::after, .video--featured .video__thumb::before { opacity: 1; transform: scale(1); }
 .video__badge { position: absolute; top: 1rem; left: 1rem; z-index: 2; padding: .35rem .8rem; border-radius: 999px;
-  background: var(--bone); color: var(--ink); font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+  background: var(--fg); color: var(--on-fg); font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 .video:hover .video__title { transform: translateX(.35rem); }
 
 /* Services menu: rows lean in, a line sweeps across underneath. */
 .menu { list-style: none; padding: 0; margin: 0 0 3rem; }
 .menu:last-child { margin-bottom: 0; }   /* no combo boxes after it */
-.price-note { margin: -1.75rem 0 3rem; color: var(--smoke); font-size: .9375rem; }
+.price-note { margin: -1.75rem 0 3rem; color: var(--muted); font-size: .9375rem; }
 .price-note:last-child { margin-bottom: 0; }
 .menu:has(+ .price-note) { margin-bottom: 3rem; }
 .menu__row { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: baseline;
-  padding-block: 1.25rem; border-bottom: 1px solid var(--ash); }
-.menu__row::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--bone);
+  padding-block: 1.25rem; border-bottom: 1px solid var(--line); }
+.menu__row::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--fg);
   transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease-out); }
 .menu__row:hover::after { transform: scaleX(1); }
 .menu__name { font: 500 1.4rem var(--font-display); transition: transform .45s var(--ease-out); }
 .menu__row:hover .menu__name { transform: translateX(.6rem); }
-.menu__dots { border-bottom: 1px dotted var(--smoke); transition: border-color .4s; }
-.menu__row:hover .menu__dots { border-color: var(--bone); }
+.menu__dots { border-bottom: 1px dotted var(--muted); transition: border-color .4s; }
+.menu__row:hover .menu__dots { border-color: var(--fg); }
 .menu__price { transition: transform .45s var(--ease-out); }
 .menu__row:hover .menu__price { transform: translateX(-.3rem); }
-.menu__desc { grid-column: 1 / -1; margin: 0; color: var(--smoke); }
+.menu__desc { grid-column: 1 / -1; margin: 0; color: var(--muted); }
 
 /* Combo cards: a light runs around the border on hover. */
 .combos { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .card { border: 1px solid transparent; border-radius: 1rem; padding: 2rem;
-  background: linear-gradient(var(--coal), var(--coal)) padding-box,
-    conic-gradient(from var(--spin), var(--ash) 0 65%, var(--bone) 80%, var(--ash) 95%) border-box;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box,
+    conic-gradient(from var(--spin), var(--line) 0 65%, var(--fg) 80%, var(--line) 95%) border-box;
   transition: transform .45s var(--ease-out), box-shadow .45s; }
 .card h3 { font-family: var(--font-display); margin-top: 0; }
-.card:hover { transform: translateY(-6px); box-shadow: 0 24px 48px -24px var(--ink); animation: spin 2.5s linear infinite; }
+.card:hover { transform: translateY(-6px); box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--fg) 35%, transparent); animation: spin 2.5s linear infinite; }
 @keyframes spin { to { --spin: 360deg; } }
 
 /* Gallery */
 .gallery { display: grid; grid-auto-flow: column; grid-auto-columns: min(80%, 22rem); gap: 1rem;
   overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; padding: 0 0 1rem;
   margin: 0 0 -1rem; /* scrollbar room overlaps the section padding, not added to the gap */
-  scrollbar-color: var(--ash) transparent; }
+  scrollbar-color: var(--line) transparent; }
 .gallery__item { scroll-snap-align: start; position: relative; aspect-ratio: 4/5; border-radius: 1rem;
-  overflow: hidden; background: var(--coal); }
+  overflow: hidden; background: var(--surface); }
 .gallery img { object-fit: cover; transition: transform .9s var(--ease-out), filter .6s; }
 .gallery__item:hover img { transform: scale(1.05); }
 
@@ -293,7 +336,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 50; pointer-even
 }
 .about__title { grid-area: title; margin: 0; align-self: end; }
 .about__photo { grid-area: photo; position: relative; aspect-ratio: 4/5; width: 100%; max-width: 28rem;
-  border-radius: 1rem; overflow: hidden; background: var(--coal); }
+  border-radius: 1rem; overflow: hidden; background: var(--surface); }
 .about__photo img { object-fit: cover; filter: grayscale(1) contrast(1.05); transition: filter .7s, transform .9s var(--ease-out); }
 .about__photo:hover img { filter: none; transform: scale(1.03); }
 .about__text { grid-area: text; display: grid; gap: 1.25rem; align-content: start; }
@@ -304,34 +347,75 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 50; pointer-even
 .visit { display: grid; gap: 2.5rem 4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: start; }
 .visit__where { display: grid; gap: 1.5rem; }
 address { font-style: normal; }
-address a { color: var(--bone); display: inline-flex; align-items: center; min-height: 44px;
+address a { color: var(--fg); display: inline-flex; align-items: center; min-height: 44px;
   text-decoration-thickness: 1px; text-underline-offset: .25em; transition: text-underline-offset .3s; }
 address a:hover { text-underline-offset: .4em; }
-.faq { display: grid; gap: 0; }
-.faq__item { padding-block: 1.5rem; border-bottom: 1px solid var(--ash); }
-.faq__item h3 { font: 500 1.4rem var(--font-display); margin: 0 0 .5rem; }
-.faq__item p { margin: 0; color: var(--smoke); max-width: 65ch; }
+/* FAQ accordion (<details>): question row with a +/- icon, answer fades in when opened. */
+.faq { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.faq__item { border-bottom: 1px solid var(--line); }
+.faq__item summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  min-height: 44px; padding-block: 1.35rem; cursor: pointer; list-style: none; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__q { font: 500 clamp(1.15rem, 2.2vw, 1.4rem)/1.3 var(--font-display); transition: transform .4s var(--ease-out); }
+.faq__item summary:hover .faq__q { transform: translateX(.35rem); }
+/* + that becomes - when open */
+.faq__icon { position: relative; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  border: 1.5px solid var(--fg); transition: background-color .3s, color .3s; color: var(--fg); }
+.faq__icon::before, .faq__icon::after { content: ""; position: absolute; inset: 0; margin: auto; width: .85rem; height: 1.5px;
+  background: currentColor; transition: transform .35s var(--ease-out); }
+.faq__icon::after { transform: rotate(90deg); }
+.faq__item[open] .faq__icon::after { transform: rotate(0deg); }
+.faq__item summary:hover .faq__icon, .faq__item[open] .faq__icon { background: var(--fg); color: var(--on-fg); }
+.faq__a p { margin: 0; padding-bottom: 1.5rem; max-width: 65ch; color: var(--muted); }
+.faq__item[open] .faq__a { animation: rise-sm .45s var(--ease-out); }
 .hours { margin: 0; }
-.hours div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--ash); padding: .6rem .5rem;
+.hours div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: .6rem .5rem;
   margin-inline: -.5rem; border-radius: .25rem; transition: background-color .3s; }
-.hours div:hover { background: var(--coal); }
-.hours dd { margin: 0; color: var(--smoke); }
+.hours div:hover { background: var(--surface); }
+.hours dd { margin: 0; color: var(--muted); }
 
 /* Footer with a barber-pole rail on top. */
 .footer { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem .75rem;
-  padding: 3rem; color: var(--smoke); }
-.footer a { color: var(--smoke); display: inline-flex; align-items: center; min-height: 44px;
+  padding: 3rem; color: var(--muted); }
+.footer a { color: var(--on-frame-muted); display: inline-flex; align-items: center; min-height: 44px;
   text-underline-offset: .25em; transition: color .3s; }
-.footer a:hover { color: var(--bone); }
+.footer a:hover { color: var(--on-frame); }
+/* ==========================================================================
+   Indigo frame: header and footer sit on her indigo, framing the marble.
+   Placed after the base nav/footer rules so these win.
+   ========================================================================== */
+.nav { background: var(--frame); backdrop-filter: none; border-bottom-color: var(--frame); color: var(--on-frame); }
+.nav .logo, .nav__toggle { color: var(--on-frame); }
+.nav nav a { color: var(--on-frame-muted); }
+.nav nav a:hover { color: var(--on-frame); }
+.nav nav a::after { background: var(--on-frame); }
+.nav__toggle, .nav__toggle:hover { border-color: var(--on-frame); }
+/* Book in the header: light pill with indigo text so it still stands out. */
+.nav > .btn--solid { background: var(--on-frame); color: var(--frame); }
+.nav > .btn--solid::after { background: linear-gradient(110deg, transparent 25%, color-mix(in srgb, var(--frame) 12%, transparent) 50%, transparent 75%); }
+.nav > .btn--solid:hover { box-shadow: 0 12px 30px -12px #000; }
+/* Keyboard focus must stay visible on indigo. */
+.nav :focus-visible, .footer :focus-visible { outline-color: var(--on-frame); }
+.footer { background: var(--frame); color: var(--on-frame-muted); }
+/* "footer.footer" outranks the base .footer::before rule further down (indigo stripes would vanish). */
+footer.footer::before { background: linear-gradient(-45deg, var(--on-frame) 25%, transparent 25% 50%, var(--on-frame) 50% 75%, transparent 75%) 0 0 / 16px 16px;
+  opacity: .8; height: 5px; }
+@media (max-width: 56rem) {
+  /* Dropdown menu matches the header. */
+  .nav nav { background: var(--frame); border-bottom-color: color-mix(in srgb, var(--on-frame) 20%, transparent); }
+  .nav nav a { color: var(--on-frame); border-bottom-color: color-mix(in srgb, var(--on-frame) 18%, transparent); }
+}
+.footer__links { display: inline-flex; align-items: center; gap: .75rem; }
+@media (min-width: 30rem) { .footer__links::before { content: "·" / ""; } }
 
 /* Privacy page */
 .nav__push { margin-inline-start: auto; }
 .legal { max-width: 48rem; padding-top: clamp(3rem, 8vw, 6rem); }
-.legal__date { margin: -1.5rem 0 2.5rem; color: var(--smoke); font-size: .9375rem; }
+.legal__date { margin: -1.5rem 0 2.5rem; color: var(--muted); font-size: .9375rem; }
 .legal__part { margin: 0 0 1.75rem; }
 .legal__part h2 { font: 600 1.4rem/1.2 var(--font-display); margin: 0 0 .5rem; }
 .legal__part p { margin: 0 0 .5rem; max-width: 65ch; font-size: 1.0625rem; line-height: 1.7; }
-.legal a { color: var(--bone); text-underline-offset: .25em; display: inline-flex; align-items: center; min-height: 44px; }
+.legal a { color: var(--fg); text-underline-offset: .25em; display: inline-flex; align-items: center; min-height: 44px; }
 .legal__back { text-decoration: none; }
 .legal__back:hover { text-decoration: underline; }
 .footer::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--pole);
@@ -343,12 +427,12 @@ address a:hover { text-underline-offset: .4em; }
    ========================================================================== */
 @supports (animation-timeline: view()) {
   /* Reading-progress line along the bottom of the nav. */
-  .nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--bone);
+  .nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--on-frame-muted);
     transform-origin: left; animation: progress linear both; animation-timeline: scroll(root); }
 
   /* Section titles start as outlines and fill in as they scroll into view. */
-  .section__title { -webkit-text-stroke: 1.5px var(--bone); color: transparent;
-    background: linear-gradient(90deg, var(--bone) 50%, transparent 50%) 0 0 / 200% 100% no-repeat;
+  .section__title { -webkit-text-stroke: 1.5px var(--fg); color: transparent;
+    background: linear-gradient(90deg, var(--fg) 50%, transparent 50%) 0 0 / 200% 100% no-repeat;
     -webkit-background-clip: text; background-clip: text;
     animation: title-fill linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
 
@@ -363,6 +447,21 @@ address a:hover { text-underline-offset: .4em; }
 @keyframes title-fill { from { background-position: 100% 0; } }
 @keyframes reveal { from { opacity: 0; transform: translateY(2.5rem); } }
 @keyframes gallery-focus { 0%, 100% { transform: scale(.9); opacity: .55; } 40%, 60% { transform: scale(1); opacity: 1; } }
+
+/* ==========================================================================
+   Forced colours (e.g. Windows High Contrast): the glint/outline/fill-in effects use
+   transparent text over a painted background, which the browser removes - so show
+   those headings as plain solid text instead of letting them disappear.
+   ========================================================================== */
+@media (forced-colors: active) {
+  .line, .line--outline, .section__title, .marquee {
+    /* !important: the glint rules on .line are more specific and would otherwise keep the fill transparent. */
+    color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; -webkit-text-stroke: 0 !important;
+    background: none !important; }
+  .backdrop, body::before { display: none; }
+  /* The selected tab's pill is a background colour, which forced colours removes. */
+  .tab[aria-selected="true"] { outline: 2px solid CanvasText; outline-offset: -2px; }
+}
 
 /* ==========================================================================
    Reduced motion: everything shows in its finished, static state.

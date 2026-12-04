@@ -17,7 +17,7 @@ Deploys to Vercel on push to main.
 ```
 app/
   layout.tsx      // fonts, SEO metadata, BarberShop JSON-LD
-  page.tsx        // all sections: nav, hero, watch, about, services, work, visit, faq, footer
+  page.tsx        // all sections: nav, hero, watch, about, services, work, faq (<details> accordion), visit, footer
   privacy/page.tsx // privacy notice (text in site.privacy); linked from components/Footer.tsx
   globals.css     // design tokens + all styles
   sitemap.ts, robots.ts
@@ -44,10 +44,18 @@ EDITING.md        // guide for the non-technical editor - keep in sync when site
 - Accessibility is non-negotiable: WCAG 2.2 AA. Semantic HTML, labelled sections, visible focus,
   44px touch targets, alt text on every image, keyboard-operable tabs and gallery, contrast >= 4.5:1,
   respect prefers-reduced-motion.
-- Design: dark monochrome. Tokens in :root (--ink, --coal, --ash, --smoke, --bone). Use tokens, not raw colours.
+- Design: light marble, from Natasha's mockup + palette (Dec 2026): --bg #E2E2DF warm stone SAMPLED FROM HER
+  MOCKUP (her palette said #EDF2F4, but that's cooler/whiter than the picture she chose - she asked to match
+  the picture), --fg #2B2D42 Space Indigo for text, logo and ALL booking buttons (.btn--solid: Book, Book a
+  chair, Book with Natasha - same colour, per her request), --muted #3A3D54 secondary text. Outline buttons
+  (.btn--ghost) have a 1.5px indigo border. Tokens are named by role. Use tokens, not raw colours.
+- Accessibility checks to keep passing: axe 0 violations; contrast measured at the darkest animation moment
+  (text >= 4.5:1); forced-colors (Windows High Contrast) block in globals.css keeps transparent-fill headings,
+  button outlines (transparent border on .btn) and the selected tab visible; no sideways scroll at 320px.
   Fonts: Fraunces (display), Inter (body). Content width capped at --max (72rem).
 - Interactivity: subtle and purposeful. No busy textures, no scroll-jacking, no auto-rotating carousels.
-- Effects are CSS-only (globals.css): drifting light backdrop, barber-pole stripes (--pole), glints,
+- Effects are CSS-only (globals.css): static marble veins (.marble), tone sweep, white light pools, indigo haze
+  (.smoke), barber-pole stripes (--pole), glints,
   scroll-driven reveals inside @supports (animation-timeline: view()). Base styles = the finished state;
   keyframes animate *from* something, so reduced motion / unsupported browsers show finished content.
 - Mobile-first and fully responsive; test at 360px, 768px and 1440px.
@@ -62,7 +70,9 @@ EDITING.md        // guide for the non-technical editor - keep in sync when site
 ## Client feedback on the old site (what to avoid)
 - Scroll effect felt off; painted backgrounds too busy; layout too wide and poorly responsive;
   gallery didn't fit and forced waiting on auto-rotation; too little content.
-- Keep: her logo (unique), her photos, the black-and-white simplicity.
+- Keep: her logo (unique), her photos, the black-and-white simplicity. (Dec 2026: she moved to the light marble
+  palette above; site uses "Natasha" everywhere, incl. business name "Natasha the Barber". Her handles/URLs
+  keep "tash". Instagram handle shown in Visit + footer, derived from instagramUrl.)
 
 ## To verify / TODO
 - [x] Vagaro booking URL confirmed: vagaro.com/tashbarbershop (listed there as "Tash's Barbershop").
@@ -72,10 +82,15 @@ EDITING.md        // guide for the non-technical editor - keep in sync when site
 - [x] Confirm YouTube channel URL/handle: @TashTheBarber (channel name "Natasha Lim"), ID UCn2aTQ6txMpJyat5BV4pp0g.
 - [ ] About text from Tash. (Videos come from YouTube automatically.)
 - [x] Hours copied from Vagaro (Nov 2026); Tuesday is closed (confirmed). Vagaro still shows Tue 10:15-10:30am - Tash to fix there.
-- [ ] Ask Tash: YouTube-first or barbering-first section order? (Current: Watch before Services, per goal 1.)
+- [x] Section order: YouTube first (Natasha confirmed Dec 2026 - YouTube is her focus; Book is always in the top bar).
 - [x] Services + prices copied from Vagaro (vagaro.com/tashbarbershop/services, Nov 2026). Keep names/prices in sync with Vagaro - no auto-sync.
-- [ ] Replace text "TASH" wordmark with her logo file (SVG preferred). Also replace the placeholder
-      barber-pole favicon (app/icon.svg; app/apple-icon.tsx renders it for iPhone).
+- [~] Logo: her T monogram is in (Dec 2026) beside the NATASHA wordmark, in the tab/iPhone icons (lib/icon.tsx)
+      and the share card - TEMP, made from a small 700x400 JPEG (public/images/logo-mark*.png). Replace with
+      her high-res transparent PNG/SVG when it arrives (regenerate logo-mark.png + logo-mark-light.png).
+- [ ] "Meet Natasha" portrait is TEMP (public/images/natasha.jpg, 484x605 crop of a phone screenshot) - swap
+      for the original photo file.
+- Nav: menu button + dropdown below 56rem (896px); full row of 6 links + Book above (the row needs ~855px).
+  Instagram is NOT in the header (it's in the hero eyebrow, Visit and footer).
 - [ ] Idea (once logo arrives): huge, faint outlined logo in the footer that slides in as you reach the
       bottom - a sign-off moment. Footer only, not behind the whole page (background already has tone
       sweep + light pools + smoke; more would get busy). Check grey-text contrast after adding.
@@ -86,7 +101,11 @@ EDITING.md        // guide for the non-technical editor - keep in sync when site
 - [ ] Fill in site.geo coordinates.
 - [ ] VideoObject structured data per video (needs decision: videos link out to YouTube, not embedded).
 - [x] Swap <img> for next/image; add robots.ts.
-- [ ] Ask Tash: does she want prices shown? (site.services.show toggles it.)
+- [x] Prices shown (answered). Booking link confirmed. Privacy page wording approved (Dec 2026).
+- [ ] FAQ: template of 7 questions with PLACEHOLDER answers is in site.faq.questions; Natasha writes the answers
+      (her voice, not AI-written).
+- Launch guard (lib/content.ts): with SITE_LIVE=true, any site.ts string containing "placeholder" fails the build.
+- Header + footer use the indigo frame (--frame/--on-frame); header shows site.logoMarkLight.
 - [ ] site.faq.questions: real Q&As from Tash (walk-ins, booking, textured hair, parking/TTC, finding her in Duende).
 - [ ] About text should name her ("Natasha Lim") and mention the channel, Harbourfront, specialties.
 - [ ] Off-site (biggest lever for AI + local search): claim/complete Google Business Profile, Bing Places
@@ -95,10 +114,14 @@ EDITING.md        // guide for the non-technical editor - keep in sync when site
 - [ ] AT LAUNCH: set SITE_LIVE=true (Vercel > Settings > Environment Variables, Production) and redeploy.
       Until then every deploy is noindex + robots.txt blocks crawlers + previews use the *.vercel.app URL (lib/env.ts).
 - [ ] After launch: verify in Google Search Console + Bing Webmaster Tools, submit sitemap.xml.
-- [ ] Hosting: the current site + domain are on Wix, and Wix can't host Next.js. Plan: host on Vercel (Pro -
-      Hobby is non-commercial) or Netlify, keep the domain at Wix and point its DNS at the new host. Copy all
-      existing DNS records first and keep MX records (email). Cancel the Wix site plan only after the new site
-      is live; keep paying the domain. Asked Tash: what she pays Wix for the site plan vs the domain, and
-      whether she has email on the domain.
+- [ ] Hosting: the current site + domain are on Wix, and Wix can't host Next.js. Natasha pays Wix $200+/yr (annual
+      plan). Vercel Pro (~$20 USD/mo) would cost MORE, so launch on Netlify's free plan (allows commercial use;
+      supports Next ISR) unless she prefers otherwise - check current terms. Vercel Hobby is fine for the test site.
+      Domain: she's seen no charge - likely Wix's free first-year domain with the annual plan. Before launch, check
+      Wix > Domains for expiry, auto-renew and renewal price; keep the domain paid if the Wix plan is cancelled.
+      No email on the domain (she uses Gmail), so the DNS switch can't break her email - still copy all DNS
+      records first. Her Wix account (which holds the domain) is likely on an old Gmail she rarely checks: change
+      the Wix login email to her regular one before launch, or make sure she can access the old inbox. Use her
+      regular email for the new hosting account. Keep email addresses out of this public repo.
 - [ ] Share image: app/opengraph-image.tsx draws a card from site.ts hero text. Swap for a photo later
       (app/opengraph-image.jpg, 1200x630).

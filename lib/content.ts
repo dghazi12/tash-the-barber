@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { site } from "@/content/site";
+import { isLive } from "@/lib/env";
 
 export { site };
 
@@ -102,7 +103,7 @@ if (text(rawAboutPhoto.src)) {
   const src = text(rawAboutPhoto.src);
   if (!src.startsWith("/images/")) problems.push(`About photo: src should start with "/images/" followed by the file name, e.g. "/images/tash.jpg" (or "" for no photo).`);
   else {
-    if (!text(rawAboutPhoto.alt)) problems.push(`About photo: describe the photo in alt (e.g. "Tash at her barber chair").`);
+    if (!text(rawAboutPhoto.alt)) problems.push(`About photo: describe the photo in alt (e.g. "Natasha at her barber chair").`);
     const exists = fs.existsSync(path.join(process.cwd(), "public", src));
     if (!exists) console.warn(`[content] About photo: no file at public${src} yet - showing an empty frame.`);
     aboutPhoto = { src, alt: text(rawAboutPhoto.alt), exists };
@@ -163,6 +164,18 @@ export const show = {
   faq: on("faq") && faqs.length > 0,
 };
 
+// --- Launch guard: no placeholder text on the live site ----------------------
+// Only when SITE_LIVE=true: any text in site.ts that still says "placeholder"
+// (FAQ answers, About story, photo descriptions...) stops the build.
+if (isLive) {
+  const walk = (v: unknown, where: string): void => {
+    if (typeof v === "string") { if (/\bplaceholder\b/i.test(v)) problems.push(`${where} still says "placeholder" - replace it before launch.`); }
+    else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${where} ${i + 1}`));
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, where ? `${where} > ${k}` : k);
+  };
+  walk(site, "");
+}
+
 // --- Report ------------------------------------------------------------------
 if (problems.length) {
   throw new Error(
@@ -170,5 +183,11 @@ if (problems.length) {
       problems.map((p) => `  • ${p}`).join("\n") + "\n",
   );
 }
+
+// "@tash_barbershop" from the Instagram link, so the shown handle always matches the link.
+export const instagramHandle = (() => {
+  const m = text(site.instagramUrl).match(/instagram\.com\/([\w.]+)/i);
+  return m ? `@${m[1]}` : "";
+})();
 
 export const scrollingWords: string[] = (site.hero.scrollingWords as readonly string[]).map(text).filter(Boolean);

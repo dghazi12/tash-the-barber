@@ -3,10 +3,11 @@ import { useRef, useState } from "react";
 
 type Link = { href: string; label: string };
 
+
 // Desktop: inline links. Mobile (<40rem): disclosure button that reveals the
 // same links as a dropdown. Escape or leaving the header closes it.
-export default function SiteNav({ links, bookingUrl, bookLabel, logoText, siteName }: {
-  links: readonly Link[]; bookingUrl: string; bookLabel: string; logoText: string; siteName: string;
+export default function SiteNav({ links, bookingUrl, bookLabel, logoText, logoMark, siteName }: {
+  links: readonly Link[]; bookingUrl: string; bookLabel: string; logoText: string; logoMark: string; siteName: string;
 }) {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -25,7 +26,11 @@ export default function SiteNav({ links, bookingUrl, bookLabel, logoText, siteNa
         if (open && !e.currentTarget.contains(e.relatedTarget as Node | null)) close(false);
       }}
     >
-      <a href="#top" className="logo" aria-label={`${siteName}, home`}>{logoText}</a>
+      <a href="#top" className="logo" aria-label={`${siteName}, home`}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- tiny static mark, no optimisation needed */}
+        {logoMark && <img className="logo__mark" src={logoMark} alt="" width={239} height={296} />}
+        {logoText}
+      </a>
       <button
         ref={toggleRef}
         type="button"
@@ -35,7 +40,7 @@ export default function SiteNav({ links, bookingUrl, bookLabel, logoText, siteNa
         onClick={() => setOpen((o) => !o)}
       >
         <span className="nav__burger" aria-hidden="true" />
-        {open ? "Close" : "Menu"}
+        <span className="nav__toggle-label">{open ? "Close" : "Menu"}</span>
       </button>
       <nav id="main-nav" aria-label="Main">
         {links.map((l) => (

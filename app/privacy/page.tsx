@@ -13,7 +13,11 @@ export default function Privacy() {
   return (
     <>
       <header className="nav">
-        <Link href="/" className="logo" aria-label={`${site.name}, home`}>{site.logoText}</Link>
+        <Link href="/" className="logo" aria-label={`${site.name}, home`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {site.logoMarkLight && <img className="logo__mark" src={site.logoMarkLight} alt="" width={239} height={296} />}
+          {site.logoText}
+        </Link>
         <a className="btn btn--solid nav__push" href={site.bookingUrl}>{site.menu.bookButton}</a>
       </header>
       <main id="main" className="section legal">

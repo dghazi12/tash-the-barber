@@ -6,7 +6,8 @@ export default function Gallery({ images }: { images: readonly Photo[] }) {
   return (
     <ul className="gallery" tabIndex={0} aria-label="Gallery, scroll sideways">
       {images.map((i) => (
-        <li key={i.src} className="gallery__item">
+        // A frame without its photo yet is decorative, so screen readers skip it.
+        <li key={i.src} className="gallery__item" aria-hidden={i.exists ? undefined : true}>
           {/* Item width is min(80%, 22rem) of the content column (see .gallery). */}
           {i.exists && <Image src={i.src} alt={i.alt} fill sizes="(max-width: 40rem) 80vw, 22rem" />}
         </li>

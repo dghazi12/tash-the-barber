@@ -17,9 +17,13 @@ export const site = {
   // ---------------------------------------------------------------------------
   //  BUSINESS BASICS - used all over the site and by Google
   // ---------------------------------------------------------------------------
-  name: "Tash the Barber",
+  name: "Natasha the Barber",
   owner: "Natasha Lim",       // your real name - helps Google link the site to your YouTube channel
-  logoText: "TASH",           // the word in the top-left corner (until the logo image is added)
+  logoText: "NATASHA",        // the word in the top-left corner
+  // Your T monogram, shown next to the name. TEMP: made from a small JPEG - replace with a big
+  // transparent PNG or SVG when available. Set to "" to show the name only.
+  logoMark: "/images/logo-mark.png",            // dark version (share card)
+  logoMarkLight: "/images/logo-mark-light.png", // light version (header, which is indigo)
   phone: "+1 647-227-9610",
   address: {
     street: "498 Queens Quay W",
@@ -35,14 +39,14 @@ export const site = {
   // Links - paste the full address, starting with https://
   bookingUrl: "https://www.vagaro.com/tashbarbershop",
   youtubeUrl: "https://www.youtube.com/@TashTheBarber",
-  instagramUrl: "https://www.instagram.com/tash_barbershop/",
+  instagramUrl: "https://www.instagram.com/tash_barbershop/",   // shown as @tash_barbershop in Visit + the footer
   siteUrl: "https://www.tashthebarber.com",   // the website's own address, no slash at the end
 
   // ---------------------------------------------------------------------------
   //  GOOGLE - the title and short description shown in search results
   // ---------------------------------------------------------------------------
-  searchTitle: "Tash the Barber | Harbourfront Barber in Toronto",
-  searchDescription: "Independent barber on Toronto's Harbourfront. Fades, scissor cuts, beard sculpts. Watch Tash on YouTube.",
+  searchTitle: "Natasha the Barber | Harbourfront Barber in Toronto",
+  searchDescription: "Independent barber on Toronto's Harbourfront. Fades, scissor cuts, beard sculpts. Watch Natasha on YouTube.",
 
   // ---------------------------------------------------------------------------
   //  NOTICE BAR - a strip across the very top, e.g. "Closed Dec 25-26".
@@ -58,6 +62,7 @@ export const site = {
     about: "About",
     services: "Services",
     work: "Work",
+    faq: "FAQ",
     visit: "Visit",
     bookButton: "Book",
   },
@@ -67,11 +72,12 @@ export const site = {
   // ---------------------------------------------------------------------------
   hero: {
     smallLine: "Harbourfront · Toronto",     // small line above the headline
+    instagramLabel: "Instagram",             // link after the small line (leave "" to show your @handle instead)
     headlineLine1: "Sharp",                  // big solid word(s)
     headlineLine2: "by design.",             // big outlined word(s)
     tagline: "Precision cuts. Real stories.",
     intro: "Independent barber on Toronto's Harbourfront.",
-    bookButton: "Book a chair",
+    bookButton: "Book an appointment",
     watchButton: "Watch the channel →",
     // Words in the scrolling strip. Add or remove words, each in "quotes" with a comma after.
     scrollingWords: ["Fades", "Scissor work", "Beard sculpts", "Vlogs"],
@@ -124,16 +130,17 @@ export const site = {
   // ---------------------------------------------------------------------------
   about: {
     show: true,              // true = show this section, false = hide it for now (and its menu link)
-    heading: "Meet Tash",
+    heading: "Meet Natasha",
     // Your story, about 80-150 words. Each paragraph goes in its own "quotes", with a comma after.
-    // Using your full name (Natasha "Tash" Lim) helps Google connect the site to your YouTube channel.
+    // Using your full name (Natasha Lim) helps Google connect the site to your YouTube channel.
     paragraphs: [
-      "Placeholder - Tash's story goes here.",   // PLACEHOLDER
+      "Placeholder - Natasha's story goes here.",   // PLACEHOLDER
     ],
     // A photo of you: put it in public/images, then write "/images/" + the file name.
     // alt describes the photo for people who can't see it. Set src to "" for no photo.
-    photo: { src: "/images/tash.jpg", alt: "Tash at her barber chair" },   // PLACEHOLDER
-    bookButton: "Book with Tash",
+    // TEMP: cropped from a phone screenshot (low resolution) - replace with the original photo file.
+    photo: { src: "/images/natasha.jpg", alt: "Natasha leaning on a barber chair in her studio, a black-and-white angel painting behind her" },
+    bookButton: "Book with Natasha",
   },
 
   // ---------------------------------------------------------------------------
@@ -170,7 +177,7 @@ export const site = {
     show: true,              // true = show this section, false = hide it for now (and its menu link)
     heading: "The work",
     photos: [
-      { src: "/images/cut-1.jpg", alt: "Describe the cut for screen readers" },   // PLACEHOLDER
+      { src: "/images/cut-1.jpg", alt: "PLACEHOLDER - describe the cut (e.g. Skin fade with a hard part)" },   // PLACEHOLDER
     ],
   },
 
@@ -191,7 +198,7 @@ export const site = {
       { days: "Saturday", time: "Closed" },
       { days: "Sunday", time: "10am - 1pm" },
     ],
-    bookButton: "Book a chair",
+    bookButton: "Book an appointment",
     directionsButton: "Get directions",
   },
 
@@ -206,14 +213,23 @@ export const site = {
   faq: {
     show: true,              // true = show this section (when it has questions), false = hide it for now
     heading: "FAQ",
+    // TEMPLATE: replace each PLACEHOLDER answer with your own words (1-3 sentences).
+    // Delete any question you don't want, or add your own by copying a line.
+    // The site won't go live while any answer still says PLACEHOLDER.
     questions: [
-      // { q: "Do you take walk-ins?", a: "..." },
+      { q: "Do you take walk-ins?", a: "PLACEHOLDER - Natasha to answer in her own words." },
+      { q: "How do I book an appointment?", a: "PLACEHOLDER - Natasha to answer in her own words." },
+      { q: "What's your cancellation policy?", a: "PLACEHOLDER - Natasha to answer in her own words." },
+      { q: "Do you cut curly or textured hair?", a: "PLACEHOLDER - Natasha to answer in her own words." },
+      { q: "How long does an appointment take?", a: "PLACEHOLDER - Natasha to answer in her own words." },
+      { q: "Where can I park, and what's the closest TTC stop?", a: "PLACEHOLDER - Natasha to answer in her own words." },
+      { q: "How do I find you inside Duende Beauty Lounge?", a: "PLACEHOLDER - Natasha to answer in her own words." },
     ],
   },
 
   // ---------------------------------------------------------------------------
   //  PRIVACY PAGE - its own page, linked at the bottom of the site.
-  //  DRAFT - for Tash to approve. If the site ever adds a contact form,
+  //  Approved by Natasha (Dec 2026). If the site ever adds a contact form,
   //  newsletter or visitor stats, this page must be updated to say so.
   // ---------------------------------------------------------------------------
   privacy: {

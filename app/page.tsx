@@ -1,9 +1,10 @@
 import Image from "next/image";
-import { aboutParagraphs, aboutPhoto, faqs, photos, scrollingWords, show, site } from "@/lib/content";
+import { aboutParagraphs, aboutPhoto, faqs, instagramHandle, photos, scrollingWords, show, site } from "@/lib/content";
 import { getVideos } from "@/lib/youtube";
 import VideoTabs from "@/components/VideoTabs";
 import Gallery from "@/components/Gallery";
 import SiteNav from "@/components/SiteNav";
+import InstagramIcon from "@/components/InstagramIcon";
 import Footer from "@/components/Footer";
 import { faqJsonLd, jsonLdHtml, mapsUrl } from "@/lib/schema";
 
@@ -20,6 +21,7 @@ export default async function Home() {
     { href: "#about", label: site.menu.about, on: show.about },
     { href: "#services", label: site.menu.services, on: show.services },
     { href: "#work", label: site.menu.work, on: show.work },
+    { href: "#faq", label: site.menu.faq, on: show.faq },
     { href: "#visit", label: site.menu.visit, on: show.visit },
   ].filter((l) => l.on).map(({ href, label }) => ({ href, label }));
   const marquee = scrollingWords.join(" • ") + " • ";
@@ -27,11 +29,20 @@ export default async function Home() {
     <>
       {site.notice && <p className="notice" role="status">{site.notice}</p>}
       <SiteNav links={navLinks} bookingUrl={site.bookingUrl} bookLabel={site.menu.bookButton}
-        logoText={site.logoText} siteName={site.name} />
+        logoText={site.logoText} logoMark={site.logoMarkLight} siteName={site.name} />
 
       <main id="main">
         <section id="top" className="hero" aria-labelledby="hero-title">
-          <p className="eyebrow">{site.hero.smallLine}</p>
+          <p className="eyebrow">
+            <span>{site.hero.smallLine}</span>
+            {instagramHandle && (<>
+              <span className="eyebrow__sep" aria-hidden="true">·</span>
+              <a className="eyebrow__ig" href={site.instagramUrl} target="_blank" rel="noopener noreferrer">
+                <InstagramIcon size={14} />
+                {(site.hero.instagramLabel as string) || instagramHandle}<span className="sr-only">{(site.hero.instagramLabel as string) ? `, ${instagramHandle}` : " on Instagram"} (opens in a new tab)</span>
+              </a>
+            </>)}
+          </p>
           <h1 id="hero-title" className="hero__title">
             <span className="line">{site.hero.headlineLine1}</span>
             <span className="line line--outline">{site.hero.headlineLine2}</span>
@@ -123,6 +134,24 @@ export default async function Home() {
           </section>
         )}
 
+        {show.faq && (
+          <section id="faq" className="section" aria-labelledby="faq-title">
+            <h2 id="faq-title" className="section__title">{site.faq.heading}</h2>
+            {/* Native <details> accordion: keyboard + screen-reader support built in, works without
+                JavaScript, and collapsed answers stay in the HTML for Google and AI search. */}
+            <div className="faq">
+              {faqs.map((f) => (
+                <details key={f.q} className="faq__item">
+                  <summary><span className="faq__q">{f.q}</span><span className="faq__icon" aria-hidden="true" /></summary>
+                  <div className="faq__a"><p>{f.a}</p></div>
+                </details>
+              ))}
+            </div>
+            <script type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: jsonLdHtml(faqJsonLd()) }} />
+          </section>
+        )}
+
         {show.visit && (
         <section id="visit" className="section" aria-labelledby="visit-title">
           <h2 id="visit-title" className="section__title">{site.visit.heading}</h2>
@@ -132,6 +161,12 @@ export default async function Home() {
                 {site.address.street}<br />{site.address.note}<br />
                 {site.address.city}, {site.address.region} {site.address.postal}<br />
                 <a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>{site.phone}</a>
+                {instagramHandle && (<>
+                  <br />
+                  <a href={site.instagramUrl} target="_blank" rel="noopener noreferrer">
+                    {instagramHandle}<span className="sr-only"> on Instagram (opens in a new tab)</span>
+                  </a>
+                </>)}
               </address>
               <div className="hero__ctas">
                 <a className="btn btn--solid" href={site.bookingUrl}>{site.visit.bookButton}</a>
@@ -144,20 +179,6 @@ export default async function Home() {
         </section>
         )}
 
-        {show.faq && (
-          <section id="faq" className="section" aria-labelledby="faq-title">
-            <h2 id="faq-title" className="section__title">{site.faq.heading}</h2>
-            <div className="faq">
-              {faqs.map((f) => (
-                <div key={f.q} className="faq__item">
-                  <h3>{f.q}</h3><p>{f.a}</p>
-                </div>
-              ))}
-            </div>
-            <script type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: jsonLdHtml(faqJsonLd()) }} />
-          </section>
-        )}
       </main>
       <Footer />
     </>

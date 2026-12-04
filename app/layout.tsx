@@ -29,8 +29,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         <a href="#main" className="skip">Skip to content</a>
-        {/* Moving background: tone sweep, light pools, smoke (pure CSS, see .backdrop). */}
+        {/* Background: tone sweep, marble, light pools, smoke (pure CSS, see .backdrop). */}
         <div className="backdrop" aria-hidden="true">
+          <div className="marble" />
           <span /><span /><span />
           <div className="smoke" /><div className="smoke smoke--b" />
         </div>
