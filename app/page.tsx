@@ -169,8 +169,9 @@ export default async function Home() {
                 {site.address.street}<br />{site.address.note}<br />
                 {site.address.city}, {site.address.region} {site.address.postal}<br />
                 {/* Number as plain text (no tap-to-call: she doesn't take calls), then the note and WhatsApp. */}
-                <span className="visit__phone">{site.phone}</span><br />
-                {(site.contactNote as string) && <><span className="visit__note">{site.contactNote}</span><br /></>}
+                {/* Footnote-style asterisks link the number to the note (hidden from screen readers). */}
+                <span className="visit__phone">{site.phone}{(site.contactNote as string) && <sup aria-hidden="true">*</sup>}</span><br />
+                {(site.contactNote as string) && <><span className="visit__note"><sup aria-hidden="true">*</sup>{site.contactNote}</span><br /></>}
                 <a href={`https://wa.me/${site.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">
                   {site.whatsappLabel}<span className="sr-only"> (opens in a new tab)</span>
                 </a>
