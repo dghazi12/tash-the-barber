@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { aboutParagraphs, aboutPhoto, faqs, instagramHandle, photos, scrollingWords, show, site } from "@/lib/content";
+import { aboutParagraphs, aboutPhoto, faqs, getTimeOff, instagramHandle, photos, scrollingWords, show, site } from "@/lib/content";
 import { getVideos } from "@/lib/youtube";
 import VideoTabs from "@/components/VideoTabs";
 import Gallery from "@/components/Gallery";
@@ -13,6 +13,13 @@ export const revalidate = 3600;
 
 export default async function Home() {
   const { featured, videos } = await getVideos();
+  // Time off: listed in Visit; also announced in a pill at the top of the hero while away or in
+  // the month before (a hand-written site.notice always wins).
+  const timeOff = getTimeOff();
+  const soon = timeOff.find((t) => t.soon);
+  const awayText = !soon ? "" :
+    soon.current ? (soon.from === soon.to ? "Closed today" : `Away until ${soon.until}`) : `Away ${soon.short}`;
+  const notice = (site.notice as string) || (awayText && `${awayText}${soon?.note ? ` · ${soon.note}` : ""}`);
   // Combo boxes are optional (the list in site.ts can be empty).
   const combos = site.services.combos as readonly { name: string; price: string; desc: string }[];
   // Hidden sections drop out of the menu too, so nothing links to nothing.
@@ -27,12 +34,12 @@ export default async function Home() {
   const marquee = scrollingWords.join(" • ") + " • ";
   return (
     <>
-      {site.notice && <p className="notice" role="status">{site.notice}</p>}
       <SiteNav links={navLinks} bookingUrl={site.bookingUrl} bookLabel={site.menu.bookButton}
         logoText={site.logoText} logoMark={site.logoMarkLight} siteName={site.name} />
 
       <main id="main">
         <section id="top" className="hero" aria-labelledby="hero-title">
+          {notice && <p className="announce"><span className="announce__dot" aria-hidden="true" />{notice}</p>}
           <p className="eyebrow">
             <span>{site.hero.smallLine}</span>
             {instagramHandle && (<>
@@ -138,12 +145,13 @@ export default async function Home() {
           <section id="faq" className="section" aria-labelledby="faq-title">
             <h2 id="faq-title" className="section__title">{site.faq.heading}</h2>
             {/* Native <details> accordion: keyboard + screen-reader support built in, works without
-                JavaScript, and collapsed answers stay in the HTML for Google and AI search. */}
+                JavaScript, and collapsed answers stay in the HTML for Google and AI search.
+                Shared name="faq" = only one open at a time (older browsers just allow several). */}
             <div className="faq">
               {faqs.map((f) => (
-                <details key={f.q} className="faq__item">
+                <details key={f.q} className="faq__item" name="faq">
                   <summary><span className="faq__q">{f.q}</span><span className="faq__icon" aria-hidden="true" /></summary>
-                  <div className="faq__a"><p>{f.a}</p></div>
+                  <div className="faq__a">{f.a.map((para, i) => <p key={i}>{para}</p>)}</div>
                 </details>
               ))}
             </div>
@@ -160,7 +168,12 @@ export default async function Home() {
               <address>
                 {site.address.street}<br />{site.address.note}<br />
                 {site.address.city}, {site.address.region} {site.address.postal}<br />
-                <a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>{site.phone}</a>
+                {/* Number as plain text (no tap-to-call: she doesn't take calls), then the note and WhatsApp. */}
+                <span className="visit__phone">{site.phone}</span><br />
+                {(site.contactNote as string) && <><span className="visit__note">{site.contactNote}</span><br /></>}
+                <a href={`https://wa.me/${site.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">
+                  {site.whatsappLabel}<span className="sr-only"> (opens in a new tab)</span>
+                </a>
                 {instagramHandle && (<>
                   <br />
                   <a href={site.instagramUrl} target="_blank" rel="noopener noreferrer">
@@ -173,8 +186,23 @@ export default async function Home() {
                 <a className="btn btn--ghost" href={mapsUrl}>{site.visit.directionsButton}</a>
               </div>
             </div>
-            <dl className="hours">{site.visit.hours.map((h) => (
-              <div key={h.days}><dt>{h.days}</dt><dd>{h.time}</dd></div>))}</dl>
+            <div className="visit__hours">
+              <dl className="hours">{site.visit.hours.map((h) => (
+                <div key={h.days}><dt>{h.days}</dt><dd>{h.time}</dd></div>))}</dl>
+              {timeOff.length > 0 && (
+                <div className="timeoff">
+                  <h3 className="timeoff__title">{site.visit.timeOffHeading}</h3>
+                  <ul>
+                    {timeOff.map((t) => (
+                      <li key={t.from}>
+                        <span className="timeoff__dates">{t.label}</span>
+                        {t.note && <span className="timeoff__note">{t.note}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
           </div>
         </section>
         )}

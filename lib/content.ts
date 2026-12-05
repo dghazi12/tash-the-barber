@@ -136,13 +136,15 @@ type RawItem = { name?: string; price?: string; desc?: string };
   if (!text(h.days) || !text(h.time)) problems.push(`${label("Opening hours line", i)}: it needs both days and time (use "Closed" for closed days).`);
 });
 
-export type Faq = { q: string; a: string };
-export const faqs: Faq[] = (site.faq.questions as readonly { q?: string; a?: string }[]).flatMap((x, i) => {
-  if (!text(x.q) || !text(x.a)) {
+// An answer is one paragraph ("...") or several (["...", "..."]).
+export type Faq = { q: string; a: string[] };
+export const faqs: Faq[] = (site.faq.questions as readonly { q?: string; a?: string | readonly string[] }[]).flatMap((x, i) => {
+  const paras = (Array.isArray(x.a) ? x.a : [x.a]).map(text).filter(Boolean);
+  if (!text(x.q) || !paras.length) {
     problems.push(`${label("Question", i, text(x.q))}: it needs both the question (q) and the answer (a).`);
     return [];
   }
-  return [{ q: text(x.q), a: text(x.a) }];
+  return [{ q: text(x.q), a: paras }];
 });
 
 // --- Links -------------------------------------------------------------------
@@ -163,6 +165,50 @@ export const show = {
   watch: on("watch"), about: on("about"), services: on("services"), work: on("work"), visit: on("visit"),
   faq: on("faq") && faqs.length > 0,
 };
+
+// --- Time off -----------------------------------------------------------------
+// Dates are checked once here; what's upcoming is worked out at render time (getTimeOff),
+// so passed dates drop off on the next hourly refresh.
+type RawOff = { from?: string; to?: string; note?: string };
+const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+const timeOffAll = (site.visit.timeOff as readonly RawOff[]).flatMap((x, i) => {
+  const name = `Time off ${i + 1}`;
+  const from = text(x.from), to = text(x.to) || from;
+  if (!isoDate.test(from) || !isoDate.test(to) || isNaN(Date.parse(from)) || isNaN(Date.parse(to))) {
+    problems.push(`${name}: dates must look like "2026-12-24" (year-month-day). Got from "${x.from ?? ""}" to "${x.to ?? ""}".`); return [];
+  }
+  if (to < from) { problems.push(`${name}: "to" (${to}) is before "from" (${from}).`); return []; }
+  return [{ from, to, note: text(x.note) }];
+});
+
+const fmt = (iso: string, withYear: boolean) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-CA",
+  { weekday: "short", month: "short", day: "numeric", ...(withYear ? { year: "numeric" } : {}), timeZone: "UTC" });
+const md = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
+/** Compact range for the hero announcement: "Jan 1 – 31", "Jan 30 – Feb 3", ", 2027" only if not this year. */
+function shortRange(from: string, to: string, year: string) {
+  const y = to.slice(0, 4) !== year || from.slice(0, 4) !== year ? `, ${to.slice(0, 4)}` : "";
+  if (from === to) return md(from) + y;
+  if (from.slice(0, 7) === to.slice(0, 7)) return `${md(from)} – ${Number(to.slice(8))}${y}`;
+  return `${md(from)} – ${md(to)}${y}`;
+}
+export type TimeOff = { from: string; to: string; note: string; label: string; short: string; until: string; current: boolean; soon: boolean };
+/** Upcoming/current time off, using today's date in Toronto. */
+export function getTimeOff(now = new Date()): TimeOff[] {
+  const today = now.toLocaleDateString("en-CA", { timeZone: "America/Toronto" });   // "YYYY-MM-DD"
+  // Heads-up window for the top notice: about a month before the break starts.
+  const NOTICE_DAYS = 31;
+  const noticeFrom = new Date(Date.parse(today + "T12:00:00Z") + NOTICE_DAYS * 864e5).toISOString().slice(0, 10);
+  const year = today.slice(0, 4);
+  return timeOffAll.filter((t) => t.to >= today).sort((a, b) => a.from.localeCompare(b.from)).map((t) => {
+    const withYear = t.from.slice(0, 4) !== year || t.to.slice(0, 4) !== year;
+    const label = t.from === t.to ? fmt(t.from, withYear) : `${fmt(t.from, withYear)} – ${fmt(t.to, withYear)}`;
+    const until = md(t.to) + (t.to.slice(0, 4) !== year ? `, ${t.to.slice(0, 4)}` : "");
+    return { ...t, label, short: shortRange(t.from, t.to, year), until, current: t.from <= today, soon: t.from <= noticeFrom };
+  });
+}
+
+// --- WhatsApp ------------------------------------------------------------------
+if (text(site.whatsapp).replace(/\D/g, "").length < 10) problems.push(`WhatsApp number: "${site.whatsapp}" looks incomplete - include the country code, e.g. "+1 647-227-9610".`);
 
 // --- Launch guard: no placeholder text on the live site ----------------------
 // Only when SITE_LIVE=true: any text in site.ts that still says "placeholder"

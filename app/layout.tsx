@@ -22,9 +22,10 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-const jsonLd = barberShopJsonLd();
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // Built per render (hourly), so time-off dates in the business data stay current.
+  const jsonLd = barberShopJsonLd();
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>

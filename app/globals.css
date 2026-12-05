@@ -42,7 +42,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 50; pointer-even
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--fg); color: var(--on-fg); padding: .75rem 1rem; z-index: 99; }
 :focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
-.notice { margin: 0; padding: .6rem; text-align: center; background: var(--fg); color: var(--on-fg); }
+
 
 /* ==========================================================================
    Backdrop - marble stone with soft light and haze drifting over it.
@@ -178,6 +178,15 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 50; pointer-even
 /* Spare height splits above the headline and above the marquee, so the marquee
    sits at the bottom and the gap to the next section follows --section-gap. */
 .hero > .eyebrow { margin-top: auto; }
+/* Announcement pill (time off / site.notice) at the top of the hero: light, indigo outline, pulsing dot. */
+.hero > .announce { margin-top: auto; }
+.hero > .announce + .eyebrow { margin-top: -.5rem; }
+.announce { display: inline-flex; align-items: center; gap: .6rem; width: fit-content; max-width: 100%; margin: 0;
+  padding: .5rem 1rem .5rem .8rem; border: 1.5px solid var(--fg); border-radius: 999px; background: var(--surface);
+  color: var(--fg); font-size: .9375rem; font-weight: 500; animation: rise-sm .9s var(--ease-out) both; }
+.announce__dot { position: relative; flex-shrink: 0; width: .55rem; height: .55rem; border-radius: 50%; background: var(--fg); }
+.announce__dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--fg); animation: ping 1.8s var(--ease-out) infinite; }
+@keyframes ping { from { transform: scale(1); opacity: .5; } to { transform: scale(2.6); opacity: 0; } }
 .eyebrow { display: flex; align-items: center; gap: .9rem; text-transform: uppercase; letter-spacing: .3em;
   font-size: .8rem; color: var(--muted); margin: 0; animation: rise-sm .9s .1s var(--ease-out) both; }
 /* Little barber pole before the eyebrow. */
@@ -337,6 +346,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 50; pointer-even
 .about__title { grid-area: title; margin: 0; align-self: end; }
 .about__photo { grid-area: photo; position: relative; aspect-ratio: 4/5; width: 100%; max-width: 28rem;
   border-radius: 1rem; overflow: hidden; background: var(--surface); }
+/* Desktop: the photo stays in view beside her (long) story while you read. */
+@media (min-width: 48rem) { .about__photo { position: sticky; top: 7.5rem; align-self: start; } }
 .about__photo img { object-fit: cover; filter: grayscale(1) contrast(1.05); transition: filter .7s, transform .9s var(--ease-out); }
 .about__photo:hover img { filter: none; transform: scale(1.03); }
 .about__text { grid-area: text; display: grid; gap: 1.25rem; align-content: start; }
@@ -366,13 +377,28 @@ address a:hover { text-underline-offset: .4em; }
 .faq__icon::after { transform: rotate(90deg); }
 .faq__item[open] .faq__icon::after { transform: rotate(0deg); }
 .faq__item summary:hover .faq__icon, .faq__item[open] .faq__icon { background: var(--fg); color: var(--on-fg); }
-.faq__a p { margin: 0; padding-bottom: 1.5rem; max-width: 65ch; color: var(--muted); }
+.faq__a { padding-bottom: 1.5rem; display: grid; gap: .75rem; }
+.faq__a p { margin: 0; max-width: 65ch; color: var(--muted); }
 .faq__item[open] .faq__a { animation: rise-sm .45s var(--ease-out); }
 .hours { margin: 0; }
-.hours div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: .6rem .5rem;
+/* Contact line under the address: number (plain text), "text only" note. */
+.visit__phone { display: inline-block; margin-top: .35rem; }
+.visit__note { display: inline-block; color: var(--muted); font-size: .9375rem; }
+/* Time off, under the opening hours. */
+.visit__hours { display: grid; gap: 2rem; align-content: start; }
+.timeoff { padding: 1.1rem 1.25rem 1.1rem 1.5rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); position: relative; overflow: hidden; }
+.timeoff::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: linear-gradient(-45deg, var(--fg) 25%, transparent 25% 50%, var(--fg) 50% 75%, transparent 75%) 0 0 / 10px 10px; }
+.timeoff__title { margin: 0 0 .6rem; font: 600 .8rem var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.timeoff ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.timeoff li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
+.timeoff__dates { font-weight: 600; }
+.timeoff__note { color: var(--muted); }
+.hours div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding: .6rem .5rem;
   margin-inline: -.5rem; border-radius: .25rem; transition: background-color .3s; }
 .hours div:hover { background: var(--surface); }
-.hours dd { margin: 0; color: var(--muted); }
+.hours dd { margin: 0; color: var(--muted); text-align: right; }   /* long entries wrap neatly on the right */
+.hours dt { flex-shrink: 0; }
 
 /* Footer with a barber-pole rail on top. */
 .footer { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem .75rem;

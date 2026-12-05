@@ -81,7 +81,8 @@ EDITING.md        // guide for the non-technical editor - keep in sync when site
       AI search match her listings (SEO/GEO). Update site.ts name/searchTitle once she picks.
 - [x] Confirm YouTube channel URL/handle: @TashTheBarber (channel name "Natasha Lim"), ID UCn2aTQ6txMpJyat5BV4pp0g.
 - [ ] About text from Tash. (Videos come from YouTube automatically.)
-- [x] Hours copied from Vagaro (Nov 2026); Tuesday is closed (confirmed). Vagaro still shows Tue 10:15-10:30am - Tash to fix there.
+- [x] Hours from Natasha (Dec 2026): Mon/Wed 11-6, Thu/Fri 10-5, Tue/Sat closed, Sun upon request (left out of
+      Google's opening-hours data). Vagaro may still show older hours - she should update it to match.
 - [x] Section order: YouTube first (Natasha confirmed Dec 2026 - YouTube is her focus; Book is always in the top bar).
 - [x] Services + prices copied from Vagaro (vagaro.com/tashbarbershop/services, Nov 2026). Keep names/prices in sync with Vagaro - no auto-sync.
 - [~] Logo: her T monogram is in (Dec 2026) beside the NATASHA wordmark, in the tab/iPhone icons (lib/icon.tsx)
@@ -104,6 +105,11 @@ EDITING.md        // guide for the non-technical editor - keep in sync when site
 - [x] Prices shown (answered). Booking link confirmed. Privacy page wording approved (Dec 2026).
 - [ ] FAQ: template of 7 questions with PLACEHOLDER answers is in site.faq.questions; Natasha writes the answers
       (her voice, not AI-written).
+- Contact: Natasha does NOT take calls - Visit shows a "Message on WhatsApp" link (wa.me, site.whatsapp), no tel: links.
+  site.phone stays for Google's business data. FAQ (11 Qs) and About text are her own words - don't rewrite them.
+- Time off: site.visit.timeOff (YYYY-MM-DD). getTimeOff() runs at render (hourly ISR), uses Toronto dates, hides past
+  entries, drives the hero announcement pill (.announce) (current or within 31 days - NOTICE_DAYS in lib/content.ts; site.notice overrides) and Google's
+  specialOpeningHoursSpecification. Visit shows the number as plain text + contactNote (text only, no calls).
 - Launch guard (lib/content.ts): with SITE_LIVE=true, any site.ts string containing "placeholder" fails the build.
 - Header + footer use the indigo frame (--frame/--on-frame); header shows site.logoMarkLight.
 - [ ] site.faq.questions: real Q&As from Tash (walk-ins, booking, textured hair, parking/TTC, finding her in Duende).
@@ -111,6 +117,8 @@ EDITING.md        // guide for the non-technical editor - keep in sync when site
 - [ ] Off-site (biggest lever for AI + local search): claim/complete Google Business Profile, Bing Places
       (feeds ChatGPT/Copilot), Apple Business Connect; same name/address/phone everywhere incl. Vagaro,
       Instagram, YouTube "About"; ask happy clients for Google reviews.
+- [ ] Before launch: the January 2027 time-off entry in site.visit.timeOff is an EXAMPLE for Natasha's preview -
+      replace with real dates or remove.
 - [ ] AT LAUNCH: set SITE_LIVE=true (Vercel > Settings > Environment Variables, Production) and redeploy.
       Until then every deploy is noindex + robots.txt blocks crawlers + previews use the *.vercel.app URL (lib/env.ts).
 - [ ] After launch: verify in Google Search Console + Bing Webmaster Tools, submit sitemap.xml.

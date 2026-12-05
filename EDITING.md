@@ -93,6 +93,21 @@ hours: [
 
 Write days like `"Tue - Fri"`, `"Sat"` or `"Mon, Wed"`. Write times like `"10:00 - 19:00"`, `"10am - 7pm"` or `"Closed"`. Google reads these, so stick to those formats.
 
+### Add time off (vacations, days away)
+In the **VISIT** part, under `timeOff`, add a line for each break. Dates are written year-month-day:
+
+```
+timeOff: [
+  { from: "2026-12-24", to: "2027-01-02", note: "Holidays" },
+  { from: "2027-02-14", to: "2027-02-14" },
+],
+```
+
+- For a single day, use the same date for `from` and `to`. The `note` is optional.
+- It shows under your opening hours and **disappears on its own** once the dates have passed.
+- From a month before until you're back, a small announcement also appears above the headline at the top of the page (for example "Away Dec 24 – Jan 2 · Holidays").
+- Google is told you're closed on those dates.
+
 ### Change prices or services
 In the **SERVICES & PRICES** part, edit `name`, `price` and `desc` (the short description). To hide the whole section, change `show: true` to `show: false`.
 
@@ -119,7 +134,15 @@ questions: [
 
 The FAQ section appears as soon as there's at least one question.
 
-There's a template already: seven common questions with `PLACEHOLDER` answers. Replace each one with your own words, delete any question you don't want, or add your own.
+For a longer answer, write several paragraphs inside square brackets, each in its own quotes with a comma after:
+
+```
+{ q: "How long does an appointment take?",
+  a: [
+    "A cut without a fade typically takes me 45 minutes...",
+    "Beard trims take 15 to 30 minutes...",
+  ] },
+```
 
 **Placeholders can't go live by accident:** when the site is switched live, any text that still says "placeholder" (an FAQ answer, the About story, a photo description) stops the update, with a message listing what to replace.
 

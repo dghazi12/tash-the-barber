@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { faqs, site } from "@/lib/content";
+import { faqs, getTimeOff, site } from "@/lib/content";
 
 const address = `${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postal}`;
 export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.name}, ${address}`)}`;
@@ -52,6 +52,8 @@ function parseTime(input: string): string | null {
 export function openingHours() {
   return site.visit.hours.flatMap((h) => {
     if (/closed/i.test(h.time)) return [];
+    // No fixed hours ("Upon request", "By appointment"): leave the day out rather than claim set hours.
+    if (/request|appointment/i.test(h.time)) return [];
     const days = parseDays(h.days);
     const [o, c, extra] = h.time.split(/\s*(?:-|–|—|\bto\b)\s*/i);
     const opens = parseTime(o ?? "");
@@ -98,6 +100,9 @@ export function barberShopJsonLd() {
     ...(lat && lng ? { geo: { "@type": "GeoCoordinates", latitude: Number(lat), longitude: Number(lng) } } : {}),
     hasMap: mapsUrl,
     openingHoursSpecification: openingHours(),
+    // Time off: closed all day (opens = closes = 00:00) between these dates.
+    ...(() => { const off = getTimeOff(); return off.length ? { specialOpeningHoursSpecification: off.map((t) => (
+      { "@type": "OpeningHoursSpecification", opens: "00:00", closes: "00:00", validFrom: t.from, validThrough: t.to })) } : {}; })(),
     hasOfferCatalog: { "@type": "OfferCatalog", name: "Services", itemListElement: offers() },
     founder: {
       "@type": "Person",
@@ -118,7 +123,7 @@ export function faqJsonLd() {
     mainEntity: faqs.map((f) => ({
       "@type": "Question",
       name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
+      acceptedAnswer: { "@type": "Answer", text: f.a.join(" ") },
     })),
   };
 }

@@ -24,7 +24,10 @@ export const site = {
   // transparent PNG or SVG when available. Set to "" to show the name only.
   logoMark: "/images/logo-mark.png",            // dark version (share card)
   logoMarkLight: "/images/logo-mark-light.png", // light version (header, which is indigo)
-  phone: "+1 647-227-9610",
+  phone: "+1 647-227-9610",   // used by Google; not shown as a call link (you don't take calls)
+  whatsapp: "+1 647-227-9610",   // number for the "Message on WhatsApp" link in Visit
+  whatsappLabel: "Message on WhatsApp",
+  contactNote: "Text only, WhatsApp preferred. No phone calls, please.",   // shown under your number in Visit
   address: {
     street: "498 Queens Quay W",
     note: "Inside Duende Beauty Lounge",   // extra line to help people find you
@@ -49,7 +52,7 @@ export const site = {
   searchDescription: "Independent barber on Toronto's Harbourfront. Fades, scissor cuts, beard sculpts. Watch Natasha on YouTube.",
 
   // ---------------------------------------------------------------------------
-  //  NOTICE BAR - a strip across the very top, e.g. "Closed Dec 25-26".
+  //  ANNOUNCEMENT - a small pill above the headline, e.g. "Closed Dec 25-26".
   //  Leave as "" to hide it.
   // ---------------------------------------------------------------------------
   notice: "",
@@ -131,10 +134,12 @@ export const site = {
   about: {
     show: true,              // true = show this section, false = hide it for now (and its menu link)
     heading: "Meet Natasha",
-    // Your story, about 80-150 words. Each paragraph goes in its own "quotes", with a comma after.
-    // Using your full name (Natasha Lim) helps Google connect the site to your YouTube channel.
+    // Your story, in your words. Each paragraph goes in its own "quotes", with a comma after.
     paragraphs: [
-      "Placeholder - Natasha's story goes here.",   // PLACEHOLDER
+      "I became interested in doing hair at the early age of 15 because I couldn’t find a proper stylist to do my hair and it just so happens that my high school in Calgary had a cosmetology program. I quickly fell in love with the work and continued to study it all throughout high school and by grade 12, my cosmetology teacher found me a salon where I could apprentice. I went to hair school immediately after graduating high school and became a licensed professional by 2012 after finishing my apprenticeship. 5 years later, I lost my passion for women’s long hair while gaining appreciation for short hair and also the male clientele in general.",
+      "In 2013 I made the move to Toronto and found the perfect barbershop to re-train and ultimately specialize in short hair design. Because of my previous knowledge of long hair, my former colleagues always took notice of my scissor work which is usually uncommon for the average barber. I’m known for incorporating my hairstylist knowledge on top of my clipper work therefore I’m able to achieve all hairstyles and not just a fade.",
+      "A visit with me is very different from going to your average barbershop. I take a lot of pride and care into my work and you’ll notice that I’ll care about your hair as much as you do. My regulars have described my visits as a therapy session due to my chattiness (I’ll shut up when requested) and the open and honest environment that I provide in my chair. I want everyone to feel welcome to express themselves however they want and I’m not one to get offended so my regulars and I always have a fun, open and honest conversation all while making you look and feel good!",
+      "I started my YouTube channel to be able to expand my work to a wider audience. One day, a YouTuber came for an appointment and recorded our session and got a lot of views! I was encouraged to start posting because many people commented asking if I had my own channel, so I thought why not? It’s a no brainer for me since I already had a channel to begin with that was private. I was already editing my travel videos for my friends and family so why not make it public!",
     ],
     // A photo of you: put it in public/images, then write "/images/" + the file name.
     // alt describes the photo for people who can't see it. Set src to "" for no photo.
@@ -188,18 +193,29 @@ export const site = {
     show: true,              // true = show this section, false = hide it for now (and its menu link)
     heading: "Visit",
     // Days like "Tuesday", "Tue - Fri" or "Sat"; times like "10am - 7pm", "12:30pm - 6pm" or "Closed".
-    // Copied from Vagaro (November 2026). Keep these the same as your Vagaro business hours.
+    // From Natasha (December 2026). Days with no set hours can say e.g. "Upon request" or "By appointment".
     hours: [
-      { days: "Monday", time: "12:30pm - 6pm" },
+      { days: "Monday", time: "11am - 6pm" },
       { days: "Tuesday", time: "Closed" },
-      { days: "Wednesday", time: "10:45am - 5pm" },
-      { days: "Thursday", time: "9:30am - 4pm" },
-      { days: "Friday", time: "10am - 5:30pm" },
+      { days: "Wednesday", time: "11am - 6pm" },
+      { days: "Thursday", time: "10am - 5pm" },
+      { days: "Friday", time: "10am - 5pm" },
       { days: "Saturday", time: "Closed" },
-      { days: "Sunday", time: "10am - 1pm" },
+      { days: "Sunday", time: "Upon request (limited availability)" },
     ],
     bookButton: "Book an appointment",
     directionsButton: "Get directions",
+
+    // TIME OFF - vacations and days away. Dates as "YYYY-MM-DD" (e.g. "2026-12-24").
+    //   - Shown under your opening hours, and they disappear on their own once they've passed.
+    //   - From a month before until you're back, it's also announced above the headline.
+    //   - Google is told you're closed on those dates.
+    // For a single day, use the same date for "from" and "to". "note" is optional (e.g. "Holidays").
+    timeOffHeading: "Time off",
+    timeOff: [
+      // EXAMPLE so Natasha can preview it - replace with her real dates or delete before launch.
+      { from: "2027-01-01", to: "2027-01-31", note: "Vacation" },
+    ],
   },
 
   // ---------------------------------------------------------------------------
@@ -213,17 +229,43 @@ export const site = {
   faq: {
     show: true,              // true = show this section (when it has questions), false = hide it for now
     heading: "FAQ",
-    // TEMPLATE: replace each PLACEHOLDER answer with your own words (1-3 sentences).
-    // Delete any question you don't want, or add your own by copying a line.
-    // The site won't go live while any answer still says PLACEHOLDER.
+    // Natasha's answers (Dec 2026). Each answer is either one "quoted" paragraph, or a list of
+    // paragraphs in [square brackets] like the longer ones below. Delete or add questions freely.
     questions: [
-      { q: "Do you take walk-ins?", a: "PLACEHOLDER - Natasha to answer in her own words." },
-      { q: "How do I book an appointment?", a: "PLACEHOLDER - Natasha to answer in her own words." },
-      { q: "What's your cancellation policy?", a: "PLACEHOLDER - Natasha to answer in her own words." },
-      { q: "Do you cut curly or textured hair?", a: "PLACEHOLDER - Natasha to answer in her own words." },
-      { q: "How long does an appointment take?", a: "PLACEHOLDER - Natasha to answer in her own words." },
-      { q: "Where can I park, and what's the closest TTC stop?", a: "PLACEHOLDER - Natasha to answer in her own words." },
-      { q: "How do I find you inside Duende Beauty Lounge?", a: "PLACEHOLDER - Natasha to answer in her own words." },
+      { q: "Do you take walk-ins?",
+        a: "I suggest making an appointment, since there are usually no spots available on the same day. You can always check the booking system to see if there happen to be any last-minute cancellations, without having to physically walk in." },
+      { q: "How do I book an appointment?",
+        a: "Simply click “Book an appointment” on this website, on Google, or on my Instagram page @tash_barbershop." },
+      { q: "Do I need to pay a deposit?",
+        a: "For your FIRST VISIT only, a 90% deposit is charged the moment you book. The remaining 10% is charged in person." },
+      { q: "What's your cancellation policy?",
+        a: [
+          "I do not tolerate tardiness or late cancellations. You can cancel online up to 24 hours before your appointment via the confirmation link sent to you. Not confirming DOES NOT cancel the appointment.",
+          "Please confirm your appointment as soon as you receive the email.",
+          "If you don’t cancel at least 24 hours before your appointment, you will still be charged the entire cost of the appointment.",
+          "Please be considerate of my time. I operate on my own, so a late cancellation is a complete loss of income for me, and someone else could have taken that spot. That’s why a cancellation fee is necessary.",
+        ] },
+      { q: "What if I'm running late?",
+        a: "I DO NOT tolerate tardiness. Please arrive 5 minutes before the start of your appointment, as I’m generally booked back to back with no time to spare." },
+      { q: "Do you cut curly or textured hair?",
+        a: "Although curly or textured hair is not my specialty, I’m more than able to accommodate all types of hair." },
+      { q: "How long does an appointment take?",
+        a: [
+          "A cut without a fade typically takes me 45 minutes, and 60 minutes for most other haircuts, such as a fade, long hair or transformation haircuts.",
+          "Beard trims take 15 to 30 minutes, depending on whether you want just a quick trim or want to add a line-up.",
+        ] },
+      { q: "Where can I park, and what's the closest streetcar stop?",
+        a: [
+          "Closest streetcar stop: Fleet St at Bathurst, a 3-minute walk heading west on Queens Quay.",
+          "It’s quite difficult to find parking here, so consider other forms of transportation. The closest parking lots are on Queens Quay at Bathurst, west of the barbershop, or behind Shoppers Drug Mart on Queens Quay, east of the barbershop. Pricing is similar for both.",
+          "Alternatively, Loblaws is a short 5-minute walk from the barbershop, and parking is free for 1.5 hours with a purchase of $20+.",
+        ] },
+      { q: "How do I find you inside Duende Beauty Lounge?",
+        a: "Head straight to the first door on the left, with a barber pole painting on the door. Let me know you’ve arrived right away by texting me on WhatsApp, or check in directly on the Vagaro app." },
+      { q: "Can I call you?",
+        a: "I DO NOT answer phone calls, so please send any inquiries through WhatsApp." },
+      { q: "What if nothing is available?",
+        a: "My booking system is always up to date. If there’s nothing available, add yourself to the online waitlist." },
     ],
   },
 
