@@ -78,37 +78,48 @@ export const backupVideos: Video[] = (site.videos as readonly RawVideo[]).flatMa
 });
 
 // --- Photos ------------------------------------------------------------------
-type RawPhoto = { src?: string; alt?: string };
+type RawPhoto = { src?: string; alt?: string; cut?: string; before?: string; beforeAlt?: string };
 export type Photo = { src: string; alt: string; exists: boolean };
-export const photos: Photo[] = (site.work.photos as readonly RawPhoto[]).flatMap((p, i) => {
-  const name = label("Photo", i, text(p.src));
-  const src = text(p.src);
+// A work photo can carry a cut label and an optional "before" photo (shown as one before/after picture).
+export type WorkPhoto = Photo & { cut: string; before: Photo | null };
+const fileExists = (src: string) => fs.existsSync(path.join(process.cwd(), "public", src));
+// Checks one photo's file name and description. `name` labels it in error messages.
+function readPhoto(src: string, alt: string, name: string, altExample: string): Photo | null {
   if (!src.startsWith("/images/")) {
     problems.push(`${name}: src should start with "/images/" followed by the file name, e.g. "/images/skin-fade.jpg".`);
-    return [];
+    return null;
   }
-  if (!text(p.alt)) problems.push(`${name}: describe the photo in alt (e.g. "Skin fade with a hard part") - it's read out to people who can't see it, and Google uses it too.`);
+  if (!alt) problems.push(`${name}: describe the photo in alt (e.g. "${altExample}") - it's read out to people who can't see it, and Google uses it too.`);
   // A photo that isn't uploaded yet shows as an empty frame instead of a broken image.
-  const exists = fs.existsSync(path.join(process.cwd(), "public", src));
+  const exists = fileExists(src);
   if (!exists) console.warn(`[content] ${name}: no file at public${src} yet - showing an empty frame.`);
-  return [{ src, alt: text(p.alt), exists }];
+  return { src, alt, exists };
+}
+function readPhotos(list: readonly RawPhoto[], kind: string, altExample: string): Photo[] {
+  return list.flatMap((p, i) => readPhoto(text(p.src), text(p.alt), label(kind, i, text(p.src)), altExample) ?? []);
+}
+export const photos: WorkPhoto[] = (site.work.photos as readonly RawPhoto[]).flatMap((p, i) => {
+  const name = label("Photo", i, text(p.src));
+  const photo = readPhoto(text(p.src), text(p.alt), name, "Skin fade with a hard part");
+  if (!photo) return [];
+  let before: Photo | null = null;
+  if (text(p.before)) {
+    if (!text(p.beforeAlt)) problems.push(`${name}: it has a before photo, so also describe that one in beforeAlt (e.g. "Longer, grown-out hair").`);
+    else before = readPhoto(text(p.before), text(p.beforeAlt), `${name} (before photo)`, "Longer, grown-out hair");
+  }
+  return [{ ...photo, cut: text(p.cut), before }];
 });
+export const beforeAfterLabels = { before: text(site.work.beforeLabel) || "Before", after: text(site.work.afterLabel) || "After" };
 
 // --- About -----------------------------------------------------------------
 export const aboutParagraphs: string[] = (site.about.paragraphs as readonly unknown[]).map(text).filter(Boolean);
 if (!aboutParagraphs.length) problems.push(`About section: write at least one paragraph (or hide the section with show: false).`);
-const rawAboutPhoto = site.about.photo as { src?: string; alt?: string };
-export let aboutPhoto: Photo | null = null;
-if (text(rawAboutPhoto.src)) {
-  const src = text(rawAboutPhoto.src);
-  if (!src.startsWith("/images/")) problems.push(`About photo: src should start with "/images/" followed by the file name, e.g. "/images/tash.jpg" (or "" for no photo).`);
-  else {
-    if (!text(rawAboutPhoto.alt)) problems.push(`About photo: describe the photo in alt (e.g. "Natasha at her barber chair").`);
-    const exists = fs.existsSync(path.join(process.cwd(), "public", src));
-    if (!exists) console.warn(`[content] About photo: no file at public${src} yet - showing an empty frame.`);
-    aboutPhoto = { src, alt: text(rawAboutPhoto.alt), exists };
-  }
-}
+// Slideshow photos. Ones not uploaded yet are left out; if none are uploaded, one empty frame shows.
+export const aboutPhotos: Photo[] = readPhotos(site.about.photos as readonly RawPhoto[], "About photo", "Natasha at her barber chair");
+// Seconds per photo before the slideshow moves on (0 = off).
+const rawSeconds = site.about.autoAdvanceSeconds as unknown;
+export const aboutAutoAdvanceSeconds = typeof rawSeconds === "number" && (rawSeconds === 0 || (rawSeconds >= 2 && rawSeconds <= 30)) ? rawSeconds : 0;
+if (aboutAutoAdvanceSeconds !== rawSeconds) problems.push(`About section: autoAdvanceSeconds should be a number of seconds from 2 to 30 (no quotes), e.g. 3 - or 0 to turn it off.`);
 
 // --- Privacy page ------------------------------------------------------------
 type RawPrivacy = { title?: string; text?: string; link?: { text?: string; url?: string } };

@@ -1,8 +1,9 @@
 import Image from "next/image";
-import { aboutParagraphs, aboutPhoto, faqs, getTimeOff, instagramHandle, photos, scrollingWords, show, site } from "@/lib/content";
+import { aboutAutoAdvanceSeconds, aboutParagraphs, aboutPhotos, beforeAfterLabels, faqs, getTimeOff, instagramHandle, photos, scrollingWords, show, site } from "@/lib/content";
 import { getVideos } from "@/lib/youtube";
 import VideoTabs from "@/components/VideoTabs";
 import Gallery from "@/components/Gallery";
+import PhotoSlideshow from "@/components/PhotoSlideshow";
 import SiteNav from "@/components/SiteNav";
 import InstagramIcon from "@/components/InstagramIcon";
 import Footer from "@/components/Footer";
@@ -91,15 +92,9 @@ export default async function Home() {
 
         {show.about && (
           <section id="about" className="section" aria-labelledby="about-title">
-            <div className={`about${aboutPhoto ? "" : " about--no-photo"}`}>
+            <div className={`about${aboutPhotos.length ? "" : " about--no-photo"}`}>
               <h2 id="about-title" className="section__title about__title">{site.about.heading}</h2>
-              {aboutPhoto && (
-                <div className="about__photo">
-                  {aboutPhoto.exists && (
-                    <Image src={aboutPhoto.src} alt={aboutPhoto.alt} fill sizes="(max-width: 48rem) 100vw, 28rem" />
-                  )}
-                </div>
-              )}
+              {aboutPhotos.length > 0 && <PhotoSlideshow photos={aboutPhotos} label={`${site.about.heading}: photos`} seconds={aboutAutoAdvanceSeconds} />}
               <div className="about__text">
                 {aboutParagraphs.map((p, i) => <p key={i}>{p}</p>)}
                 <a className="btn btn--solid" href={site.bookingUrl}>{site.about.bookButton}</a>
@@ -137,7 +132,7 @@ export default async function Home() {
         {show.work && (
           <section id="work" className="section" aria-labelledby="work-title">
             <h2 id="work-title" className="section__title">{site.work.heading}</h2>
-            <Gallery images={photos} />
+            <Gallery images={photos} labels={beforeAfterLabels} />
           </section>
         )}
 

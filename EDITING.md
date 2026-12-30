@@ -74,11 +74,18 @@ paragraphs: [
   "I'm Natasha Lim, and I've been cutting hair for ten years...",
   "These days you'll find me at Duende Beauty Lounge on Queens Quay...",
 ],
-photo: { src: "/images/natasha.jpg", alt: "Natasha at her barber chair" },
+autoAdvanceSeconds: 3,
+photos: [
+  { src: "/images/natasha-1.jpg", alt: "Natasha at her barber chair" },
+  { src: "/images/natasha-2.jpg", alt: "Natasha outside Duende Beauty Lounge" },
+],
 ```
 
-- For the photo, put it in **`public/images`** and write `"/images/"` plus the file name. **alt** is a short description of it.
-- No photo? Set `src: ""` and the text uses the full width.
+- The photos show as a slideshow. It slides to the next photo every few seconds. Visitors can also tap the dots under it, or swipe on a phone.
+- **autoAdvanceSeconds** sets how many seconds each photo shows (from 2 to 30). Set it to `0` and it only moves when visitors tap a dot or swipe. It always has a pause button, and it stops as soon as someone taps a dot or swipes.
+- **The first photo is the one most people see**, so put your favourite first. To change the order, move the lines up or down.
+- For each photo, put it in **`public/images`** and write `"/images/"` plus the file name. **alt** is a short description of it.
+- One photo? It just shows that photo. No photos? Leave the list empty, `photos: [ ],`, and the text uses the full width.
 
 ### Change opening hours
 In the **VISIT** part:
@@ -117,11 +124,22 @@ In the **SERVICES & PRICES** part, edit `name`, `price` and `desc` (the short de
 
 ```
 photos: [
-  { src: "/images/skin-fade-1.jpg", alt: "Skin fade with a hard part, side view" },
+  { src: "/images/skin-fade-1.jpg", alt: "Skin fade with a hard part, side view", cut: "Fade" },
 ],
 ```
 
 **alt** is a short description of the photo. It's read out to people who can't see it, and Google uses it too, so it's required.
+
+**cut** is the small label on the photo, like `"Fade"`. Use the same names as your services so people know what to book. Leave it as `""` for no label.
+
+**Before & after:** to show two photos as one picture (before on the left, after on the right), add `before` and `beforeAlt` to the line:
+
+```
+{ src: "/images/cut-after.jpg", alt: "Short scissor cut", cut: "Basic Haircut",
+  before: "/images/cut-before.jpg", beforeAlt: "Longer, grown-out hair" },
+```
+
+The "Before" and "After" tags are added for you. You can change their wording in `beforeLabel` and `afterLabel`.
 
 ### Add a question (FAQ)
 In the **QUESTIONS** part:

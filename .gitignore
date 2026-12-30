@@ -7,3 +7,6 @@ node_modules
 next-env.d.ts
 *.tsbuildinfo
 .DS_Store
+
+# Original photos from Natasha (full size, may contain GPS) - cleaned copies go in public/images
+/photos-raw/

@@ -25,6 +25,7 @@ components/
   SiteNav.tsx     // header nav + mobile disclosure menu (client component)
   VideoTabs.tsx   // "The Cuts" / "Vlogs" tabs (client component)
   Gallery.tsx     // horizontal scroll-snap gallery, self-paced
+  PhotoSlideshow.tsx // "Meet Natasha" photos: one per frame, dots below; pause/play over the photo (hover/focus on desktop, always on touch); auto-advances (0.9s eased slide)
 content/
   site.ts         // THE ONLY FILE TASH EDITS - grouped by page section, in page order
 lib/
@@ -53,7 +54,9 @@ EDITING.md        // guide for the non-technical editor - keep in sync when site
   (text >= 4.5:1); forced-colors (Windows High Contrast) block in globals.css keeps transparent-fill headings,
   button outlines (transparent border on .btn) and the selected tab visible; no sideways scroll at 320px.
   Fonts: Fraunces (display), Inter (body). Content width capped at --max (72rem).
-- Interactivity: subtle and purposeful. No busy textures, no scroll-jacking, no auto-rotating carousels.
+- Interactivity: subtle and purposeful. No busy textures, no scroll-jacking, no auto-rotating carousels - ONE agreed exception (Dec 2026): the
+  Meet Natasha slideshow auto-advances (site.about.autoAdvanceSeconds, default 3) with a Pause/Play button, pauses on hover,
+  stops on keyboard focus/swipe/dot/arrow keys, never auto-starts with reduced motion, only runs on screen (WCAG 2.2.2). The Work gallery stays self-paced.
 - Effects are CSS-only (globals.css): static marble veins (.marble), tone sweep, white light pools, indigo haze
   (.smoke), barber-pole stripes (--pole), glints,
   scroll-driven reveals inside @supports (animation-timeline: view()). Base styles = the finished state;
@@ -88,8 +91,13 @@ EDITING.md        // guide for the non-technical editor - keep in sync when site
 - [~] Logo: her T monogram is in (Dec 2026) beside the NATASHA wordmark, in the tab/iPhone icons (lib/icon.tsx)
       and the share card - TEMP, made from a small 700x400 JPEG (public/images/logo-mark*.png). Replace with
       her high-res transparent PNG/SVG when it arrives (regenerate logo-mark.png + logo-mark-light.png).
-- [ ] "Meet Natasha" portrait is TEMP (public/images/natasha.jpg, 484x605 crop of a phone screenshot) - swap
-      for the original photo file.
+- [x] Photos from Natasha (Dec 2026): originals in photos-raw/ (git-ignored - full size, may hold GPS). Copies in
+      public/images are re-encoded via sips (BMP round-trip strips EXIF/GPS, bakes rotation), 2000px (about) / 1600px
+      (work). Meet Natasha = site.about.photos -> components/PhotoSlideshow.tsx (auto-advance, see Rules).
+- [ ] Ask Natasha: OK from clients whose faces show in the work photos? Gallery cut labels = her service names (from her file names).
+      Before/after (8BEFORE + 11AFTER) is labelled "Basic Haircut" - a guess; confirm with Natasha.
+      Fade photos are zero fades: ask whether the label should say "Zero Fade" or stay "Fade" (matches Vagaro's
+      "Fade (0 or 0.5 on the sides)"). Change cut: in site.work.photos.
 - Nav: menu button + dropdown below 56rem (896px); full row of 6 links + Book above (the row needs ~855px).
   Instagram is NOT in the header (it's in the hero eyebrow, Visit and footer).
 - [ ] Idea (once logo arrives): huge, faint outlined logo in the footer that slides in as you reach the

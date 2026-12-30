@@ -129,7 +129,7 @@ export const site = {
   ],
 
   // ---------------------------------------------------------------------------
-  //  ABOUT - who you are, with a photo of you
+  //  ABOUT - who you are, with photos of you
   // ---------------------------------------------------------------------------
   about: {
     show: true,              // true = show this section, false = hide it for now (and its menu link)
@@ -141,10 +141,20 @@ export const site = {
       "A visit with me is very different from going to your average barbershop. I take a lot of pride and care into my work and you’ll notice that I’ll care about your hair as much as you do. My regulars have described my visits as a therapy session due to my chattiness (I’ll shut up when requested) and the open and honest environment that I provide in my chair. I want everyone to feel welcome to express themselves however they want and I’m not one to get offended so my regulars and I always have a fun, open and honest conversation all while making you look and feel good!",
       "I started my YouTube channel to be able to expand my work to a wider audience. One day, a YouTuber came for an appointment and recorded our session and got a lot of views! I was encouraged to start posting because many people commented asking if I had my own channel, so I thought why not? It’s a no brainer for me since I already had a channel to begin with that was private. I was already editing my travel videos for my friends and family so why not make it public!",
     ],
-    // A photo of you: put it in public/images, then write "/images/" + the file name.
-    // alt describes the photo for people who can't see it. Set src to "" for no photo.
-    // TEMP: cropped from a phone screenshot (low resolution) - replace with the original photo file.
-    photo: { src: "/images/natasha.jpg", alt: "Natasha leaning on a barber chair in her studio, a black-and-white angel painting behind her" },
+    // Photos of you, shown as a slideshow (see autoAdvanceSeconds below).
+    // The first photo is the one most people see, so put your favourite first. One photo = no slideshow.
+    // Put each photo in public/images, then write "/images/" + the file name.
+    // alt describes the photo for people who can't see it. Leave the list empty [ ] for no photo.
+    // How many seconds each photo shows before the next one slides in. 0 = only move when visitors tap a dot or swipe.
+    // It always has a pause button, and stops as soon as someone taps a dot or swipes.
+    autoAdvanceSeconds: 3,
+    photos: [
+      { src: "/images/natasha-1.jpg", alt: "Natasha leaning on a black tufted barber chair, holding scissors and a comb" },
+      { src: "/images/natasha-2.jpg", alt: "Natasha in the mirror at her station, a barber chair and a black-and-white angel painting behind her" },
+      { src: "/images/natasha-3.jpg", alt: "Natasha sitting in a vintage barber chair with her clippers" },
+      { src: "/images/natasha-4.jpg", alt: "Natasha holding out a glass of combs, clippers and scissors" },
+      { src: "/images/natasha-5.jpg", alt: "Natasha outside Duende Beauty Lounge at 498 Queens Quay West, beside her Tash's Barber Shop sign" },
+    ],
     bookButton: "Book with Natasha",
   },
 
@@ -176,13 +186,30 @@ export const site = {
   //  THE WORK - photo gallery
   //  1. Put the photo in the folder  public/images
   //  2. Add a line below: src is "/images/" + the file name,
-  //     alt describes the photo for people who can't see it (e.g. "Skin fade with a hard part").
+  //     alt describes the photo for people who can't see it (e.g. "Skin fade with a hard part"),
+  //     cut is the label that shows on the photo.
+  //     Use the same names as your services, so people know what to book. Leave cut as "" for no label.
+  //  BEFORE & AFTER: add before (the "before" photo's file) and beforeAlt (its description) to a line,
+  //     and it shows as one picture: before on the left, after (src) on the right, each with a small tag.
   // ---------------------------------------------------------------------------
   work: {
     show: true,              // true = show this section, false = hide it for now (and its menu link)
     heading: "The work",
+    beforeLabel: "Before",   // the small tags on before & after photos
+    afterLabel: "After",
     photos: [
-      { src: "/images/cut-1.jpg", alt: "PLACEHOLDER - describe the cut (e.g. Skin fade with a hard part)" },   // PLACEHOLDER
+      { src: "/images/cut-short-scissor.jpg", alt: "Short scissor cut, tapered at the neck, side view", cut: "Basic Haircut",
+        before: "/images/cut-short-scissor-before.jpg", beforeAlt: "The same client with longer, grown-out hair, side view" },
+      { src: "/images/cut-skin-fade.jpg", alt: "Zero fade with a textured quiff, side view", cut: "Fade" },
+      { src: "/images/cut-scissor-over-fade.jpg", alt: "Natasha cutting the top with scissors over a fresh zero fade", cut: "Fade" },
+      { src: "/images/cut-zero-fade-beard.jpg", alt: "Zero fade with a full, shaped beard, side view", cut: "Fade" },
+      { src: "/images/cut-textured-taper.jpg", alt: "Textured crop with a low taper, side view", cut: "Basic Haircut" },
+      { src: "/images/cut-medium-wavy.jpg", alt: "Medium-length wavy scissor cut, side view", cut: "Medium/Long Hair" },
+      { src: "/images/cut-taper-beard-trim.jpg", alt: "Taper with a beard trim, side view", cut: "Haircut and Beard Trim" },
+      { src: "/images/cut-scissor-work.jpg", alt: "Close-up of scissor-over-comb work on the top", cut: "Medium/Long Hair" },
+      { src: "/images/cut-buzz-beard.jpg", alt: "Buzz cut with a trimmed beard, side view", cut: "Buzz Cut" },
+      { src: "/images/cut-blow-dry.jpg", alt: "Blow-drying and styling the top after a zero fade", cut: "Fade" },
+      { src: "/images/cut-skin-fade-finished.jpg", alt: "Finished zero fade and quiff, front view", cut: "Fade" },
     ],
   },
 
