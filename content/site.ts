@@ -81,7 +81,7 @@ export const site = {
     tagline: "Precision cuts. Real stories.",
     intro: "Independent barber on Toronto's Harbourfront.",
     bookButton: "Book an appointment",
-    watchButton: "Watch the channel →",
+    watchButton: "Watch the channel →",   // opens your YouTube channel (youtubeUrl, at the top of this file)
     // Words in the scrolling strip. Add or remove words, each in "quotes" with a comma after.
     scrollingWords: ["Fades", "Scissor work", "Beard sculpts", "Vlogs"],
   },
