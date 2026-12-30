@@ -516,6 +516,18 @@ footer.footer::before { background: linear-gradient(-45deg, var(--on-frame) 25%,
   .gallery__item { view-timeline: --gallery-item inline; animation: gallery-focus linear both; animation-timeline: --gallery-item; }
   .gallery__item img { animation: gallery-dim linear both; animation-timeline: --gallery-item; }
 }
+/* Gallery progress line: fills as the gallery is scrolled sideways, so it's clear there are more
+   photos. Where supported it replaces the scrollbar; elsewhere it's hidden and the scrollbar stays. */
+.gallery__progress { display: none; }
+@supports (timeline-scope: --a) and (animation-timeline: scroll()) {
+  .gallery-wrap { timeline-scope: --gallery; }
+  .gallery { scroll-timeline: --gallery x; scrollbar-width: none; padding-bottom: 0; margin-bottom: 0; }
+  .gallery::-webkit-scrollbar { display: none; }
+  .gallery__progress { display: block; height: 3px; margin-top: 1.5rem; border-radius: 3px; overflow: hidden; background: var(--line); }
+  .gallery__progress::before { content: ""; display: block; height: 100%; background: var(--fg); transform-origin: left;
+    animation: gallery-progress linear both; animation-timeline: --gallery; }
+}
+@keyframes gallery-progress { from { transform: scaleX(.08); } }
 @keyframes progress { from { transform: scaleX(0); } }
 @keyframes title-fill { from { background-position: 100% 0; } }
 @keyframes reveal { from { opacity: 0; transform: translateY(2.5rem); } }
@@ -544,5 +556,7 @@ footer.footer::before { background: linear-gradient(-45deg, var(--on-frame) 25%,
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  /* Kept: it only moves when the visitor scrolls, and shows there are more photos. */
+  .gallery__progress::before { animation: gallery-progress linear both !important; animation-timeline: --gallery !important; }
   html { scroll-behavior: auto; }
 }

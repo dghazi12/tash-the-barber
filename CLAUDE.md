@@ -24,7 +24,7 @@ app/
 components/
   SiteNav.tsx     // header nav + mobile disclosure menu (client component)
   VideoTabs.tsx   // "The Cuts" / "Vlogs" tabs (client component)
-  Gallery.tsx     // horizontal scroll-snap gallery, self-paced
+  Gallery.tsx     // horizontal scroll-snap gallery, self-paced; cut labels; before/after; progress line (CSS scroll-timeline)
   PhotoSlideshow.tsx // "Meet Natasha" photos: one per frame, dots below; pause/play over the photo (hover/focus on desktop, always on touch); auto-advances (0.9s eased slide)
 content/
   site.ts         // THE ONLY FILE TASH EDITS - grouped by page section, in page order
