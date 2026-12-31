@@ -64,7 +64,7 @@ featured: {
 - To go back to "always the newest upload": set the link back to `""`.
 
 ### Backup videos
-The `videos:` list under WATCH is only used if the site ever can't reach YouTube. Keep a couple of good videos there. You don't need to update it when you upload.
+The `videos:` list under WATCH is only used if the site can't get your videos from YouTube. That does happen: YouTube's video feed was down for weeks in December 2026. Keep about 7 cuts and your vlogs there, newest first. The first one is shown big at the top. You don't have to update it every time you upload, but refresh it every month or two so it doesn't look out of date if YouTube's feed goes down again.
 
 ### Update the "Meet Natasha" section
 In the **ABOUT** part. Each paragraph goes in its own quotes, with a comma after:

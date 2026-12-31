@@ -59,9 +59,7 @@ export default async function Home() {
           <p className="hero__intro">{site.hero.intro}</p>
           <div className="hero__ctas">
             <a className="btn btn--solid" href={site.bookingUrl}>{site.hero.bookButton}</a>
-            <a className="btn btn--ghost" href={site.youtubeUrl} target="_blank" rel="noopener noreferrer">
-              {site.hero.watchButton}<span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            {show.watch && <a className="btn btn--ghost" href="#watch">{site.hero.watchButton}</a>}
           </div>
           {scrollingWords.length > 0 && (
             <div className="marquee" aria-hidden="true">

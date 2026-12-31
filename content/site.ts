@@ -81,7 +81,7 @@ export const site = {
     tagline: "Precision cuts. Real stories.",
     intro: "Independent barber on Toronto's Harbourfront.",
     bookButton: "Book an appointment",
-    watchButton: "Watch the channel →",   // opens your YouTube channel (youtubeUrl, at the top of this file)
+    watchButton: "Watch the channel →",
     // Words in the scrolling strip. Add or remove words, each in "quotes" with a comma after.
     scrollingWords: ["Fades", "Scissor work", "Beard sculpts", "Vlogs"],
   },
@@ -119,13 +119,22 @@ export const site = {
     subscribeButton: "Subscribe on YouTube",
   },
 
-  // BACKUP VIDEOS - only shown if the site can't reach YouTube.
+  // BACKUP VIDEOS - only shown if the site can't reach YouTube. The first one is shown big at the top,
+  //   so keep your newest video first. Worth refreshing now and then with your latest uploads.
   //   link     - paste the YouTube link (any format: youtu.be/..., youtube.com/watch?v=..., Shorts)
   //   title    - the name shown under the video
   //   category - "cut" for The Cuts tab, or "vlog" for the Vlogs tab
   videos: [
+    { link: "https://www.youtube.com/watch?v=tv5yZwtN42w", title: "My Client Was in a Rush… | 30-Minute Haircut Challenge", category: "cut" },
+    { link: "https://www.youtube.com/watch?v=OEgj32QK5Ho", title: "Lofi Barbering for Beginners | Asian Hair 0.5 Fade", category: "cut" },
+    { link: "https://www.youtube.com/watch?v=07I_hs_JM5c", title: "Downtown Barber Session | Relaxing Haircut & Clipper Sounds", category: "cut" },
     { link: "https://www.youtube.com/watch?v=cEd6e59R1dM", title: "Full Haircut Transformation | Relaxing Lo-Fi Music", category: "cut" },
+    { link: "https://www.youtube.com/watch?v=QRG9cSZRwlk", title: "Full Haircut Transformation | Complete Barber Appointment ASMR", category: "cut" },
+    { link: "https://www.youtube.com/watch?v=7055c8e1CAw", title: "Full Barber Shop ASMR | Relaxing Haircut & Clipper Sounds", category: "cut" },
+    { link: "https://www.youtube.com/watch?v=YwgdeHjRmgw", title: "Relaxing Barber ASMR Haircut | Clippers, Scissors & Trimmers", category: "cut" },
     { link: "https://www.youtube.com/watch?v=axUXIbk4WDw", title: "Barcelona Food Spots You NEED to Try | Best Eats & Drinks in the City", category: "vlog" },
+    { link: "https://www.youtube.com/watch?v=-Giq_aNNuP0", title: "Lisbon in 3 Days: Best Eats, Views & Hidden Gems in Portugal’s Capital!", category: "vlog" },
+    { link: "https://www.youtube.com/watch?v=uLd-EqV3wXQ", title: "Frankfurt Layover: Here’s What We Did in Just 10 Hours!", category: "vlog" },
   ],
 
   // ---------------------------------------------------------------------------
